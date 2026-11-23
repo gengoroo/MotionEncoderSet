@@ -10,7 +10,7 @@ if exist([pn_main '\' fn_datalocation],'file')
     load([pn_main '\' fn_datalocation]);
 end
 
-folder_style = input('Is folder style 1: grandparant folder/category folder/avi files 2: parent folder/CategoryName_***.avi, just enter = 2 \n','s');
+folder_style = input('Is folder style 1: grandparant folder/category folder/avi files 2: parent folder/CategoryName_***.avi, just enter = 2 \n');
 try
     pn_crop2 = uigetdir(pn_def,'select the grandparent or parent folder that includes avi files to encode\n');
 catch

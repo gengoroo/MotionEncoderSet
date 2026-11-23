@@ -50,7 +50,10 @@ fprintf('MOV size is [%d, %d, %dCh, %dFrames]\n',size(MOV,1),size(MOV,2),size(MO
 ListCh = input('Type Ch list for analysis\n');
 %----------------------------------------------------------------------
 nPixBlock = input('nPix of one block\n');
-nFrameBlock = input('How many frames are imported [from 1st]\n');
+nFrameBlock = input('How many frames are imported [from 1st], just enter = all frames\n');
+if isempty(nFrameBlock)
+    nFrameBlock = size(MOV,4);
+end
 %----------------------------------------------------------------------
 tag = input('Add tag for filenames\n','s');
 tag = [tag, '_'];
