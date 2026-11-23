@@ -33,12 +33,12 @@ function FeatureTraj = find_featuretraj(FeatureSeq,Points,varargin)
             if isfield(Points{frame},'Layer')
                 FeatureTraj(id_seq).Layer(id_frame) = Points{frame}.Layer(id_node);
             else
-                fprintf('Omit FeatureTraj(id_seq).Layer since Layer is absent from Points{frame}\n');
+                %fprintf('Omit FeatureTraj(id_seq).Layer since Layer is absent from Points{frame}\n');
             end
             if isfield(Points{frame},'Octave')
                 FeatureTraj(id_seq).Octave(id_frame) = Points{frame}.Octave(id_node);
             else
-                fprintf('Omit FeatureTraj(id_seq).Octave since Octave is absent from Points{frame}\n');
+                %fprintf('Omit FeatureTraj(id_seq).Octave since Octave is absent from Points{frame}\n');
             end
         end
 

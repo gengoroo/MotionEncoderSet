@@ -85,7 +85,7 @@ nSideNeuron = sqrt(nNeuron);
 %ListFnMovie = dir(fullfile(pn_class_movie,'*.avi'));
 %vidObj = VideoReader([ListFnMovie(1).folder '\' ListFnMovie(1).name]);
 %SizeMovie = [vidObj.Height, vidObj.Width];
-SizeMovie = input('Type YX movie size in [ , ]\n');
+SizeMovie = input('Type YX movie size (before resize) in [ , ]\n');
 
 ListIM = dir(fullfile(datapath,'SliceOf1*','*','*.tif'));
 im_encode = imread([ListIM(1).folder,'\' ListIM(1).name]);

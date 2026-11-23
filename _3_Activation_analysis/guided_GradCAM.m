@@ -7,7 +7,7 @@ function AttriMap = guided_GradCAM(net,im,label,varargin)
         end
     end
 
-	classIdx = find(net.Layers(end).Classes=='PTZ00uM');
+	classIdx = find(net.Layers(end).Classes==label);
 	scoreMap = gradCAM(net,im,label);
     
 	mapGB = guided_backprop(net, im, classIdx );

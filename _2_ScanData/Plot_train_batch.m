@@ -35,13 +35,23 @@ function Plot_train_batch()
     if isempty(List_rand)
         List_rand = 10;
     end
+    yn_fast_mode = input('yn_fast_mode step0.01=>0.1, y/n, just enter = n\n','s');
+    if isempty(yn_fast_mode)
+        yn_fast_mode = 'n';
+    end
+
     yn_save = 'y';
 
     delete(gcp('nocreate'));%2026_10_29 二重に作るとエラー
-    parpool(2*gpuDeviceCount("available"));%2026_10_29
+    g = gpuDevice;
+    fprintf('%s detected\n',g.Name)
+    fprintf('Avaiable vRAM is %.2fGB\n',g.AvailableMemory/(10^9));
+    nWorkers = floor(g.AvailableMemory/(2.5*10^9));
+    fprintf('%d workers can operate\n',nWorkers);
+    parpool(nWorkers);%2026_10_29
     WaitMessage = parfor_wait(numel(ListPn), 'Waitbar', true);
     parfor id_pn = 1:numel(ListPn)
-        Plot_train('pn',ListPn{id_pn},'fn_exc_fullpath',fn_exc_fullpath,'stride',stride,'filtersize',filtersize,'rand_use',rand_use,'List_rand',List_rand,'yn_save',yn_save);
+        Plot_train('pn',ListPn{id_pn},'fn_exc_fullpath',fn_exc_fullpath,'stride',stride,'filtersize',filtersize,'rand_use',rand_use,'List_rand',List_rand,'yn_save',yn_save,'yn_fast_mode',yn_fast_mode);
         WaitMessage.Send;
     end
     WaitMessage.Destroy
@@ -86,6 +96,9 @@ function Plot_train(varargin)
         if strcmp('yn_save',varargin{ii})
             yn_save = varargin{ii+1};
         end
+        if strcmp('yn_fast_mode',varargin{ii})
+            yn_fast_mode = varargin{ii+1};
+        end
     end
 
     % 以下、引数として入力されなかった場合は、インタラクティブ入力
@@ -118,8 +131,11 @@ function Plot_train(varargin)
         end
     end
     %------------------------------------------------------------------------------
-    
-    List_pick_ratio = 0.1:0.01:1;
+    if yn_fast_mode == 'y'
+        List_pick_ratio = 0.1:0.1:1;
+    else
+        List_pick_ratio = 0.1:0.01:1;
+    end
     parfor id_pick_ratio = 1:numel(List_pick_ratio)
         [ListScore, ListL, Val, Tr, NetStack, ListEndN] = ...
             accu_eachdata(pn,'exc',exc,'pick_ratio',List_pick_ratio(id_pick_ratio),'rand_use',rand_use,'stride',stride,'filtersize',filtersize,...

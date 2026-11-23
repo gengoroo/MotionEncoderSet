@@ -51,7 +51,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         else
             load(fn_CC_allcut_full);
             if exist('dOFFvsON','var')%2024.02.03
-                ListSliceSel = select_SliceOf(dOFFvsON);
+                %ListSliceSel = select_SliceOf(dOFFvsON);%2026.11.23
+                ListSliceSel = select_SliceOf_v3(dOFFvsON);%2026.11.23
             end
 
             nDim1 = size(CC_allcut,1);

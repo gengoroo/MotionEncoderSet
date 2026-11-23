@@ -11,7 +11,6 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     %default setting
     yn_flip_T = 'n';
     yn_invert_IM = 'n';
-    yn_align_T = 'n';%%2026.11.13
     Range_frame = [];%1:24;%2026_11_08
     keyword = '600ms';
     SelRank = {'A','S'};
@@ -62,6 +61,7 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         end
         if strcmp(varargin{ii},'fn_full_RFMap')
             fn_full_RFMap = varargin{ii+1};
+  
         end
     end
 
@@ -128,10 +128,6 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         tag = [tag, '_invert'];
         fprintf('_invert_IM\n');
     end
-    if yn_align_T == 'y'
-        tag = [tag, '_align_T'];
-        fprintf('_align_T\n');
-    end
     
     %offset_mode = input('e:Time Offset adjusted each grids c:common for all grids []=e \n','s');
     offset_mode = 'e';
@@ -197,9 +193,10 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
             end  
         end
     end
-    SideEncoder = size(MF.RFMap,1);
-    tag = [tag, num2str(SideEncoder) 'side'];
     
+    [MF, addtag] = select_encoder(MF,'fn_full_RFMap',fn_full_RFMap);% select number of encoders
+    tag = [tag, addtag];
+
     %2026.11.13
     if yn_align_T == 'y'% if ON peak exists after OFF peak in RF_black, x(-1)
         if contains(fn_full_RFMap,'DataBase_RFMap_b')
@@ -209,20 +206,17 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         else
             selectWB = input('Which RF-center, type "b" or "w"?\n');
         end
-        fprintf('x(-1) of RFs that do not follow ON-OFF or OFF-ON rule\n');
+        fprintf('Flipping Pix Int for RFs that do not follow ON-OFF or OFF-ON rule\n');
         fprintf('These RFs are %s-centered\n',selectWB);
         MF.RFMap = align_RF_t(MF.RFMap,selectWB);
     end
-
-    [MF, addtag] = select_encoder(MF,'fn_full_RFMap',fn_full_RFMap);% select number of encoders
-    tag = [tag, addtag];
       
     nFilter = size(MF.RFMap,4);
     fprintf('N filteres are %d\n',nFilter);
     % fine OFF peak
     ListSumOFf = reshape(sum(sum(MF.RF_black,2),1),size(MF.RF_black,3),size(MF.RF_black,4));
     ListOFFPeak = max(ListSumOFf,[],1);
-    % find OFF peak
+    % fine OFF peak
     ListSumON = reshape(sum(sum(MF.RF_white,2),1),size(MF.RF_white,3),size(MF.RF_white,4));
     ListONPeak = max(ListSumON,[],1);
     

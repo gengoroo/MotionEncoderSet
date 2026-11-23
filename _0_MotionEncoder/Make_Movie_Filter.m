@@ -84,9 +84,12 @@ switch select_mode
             List = dir(fullfile(pn_movie_top,'*.avi'));
             ListCell = struct2cell(List);
             ListFn = ListCell(1,:);
-            ListDelitemp = strfind(ListFn, '_');
-            ListDeli = cellfun(@(x) x(1), ListDelitemp);
-            Labels = categorical(cellfun(@(x) x(1:ListDeli-1), ListFn, 'UniformOutput', false));
+
+            %ListDelitemp = strfind(ListFn, '_');%2026.11.22
+            %ListDeli = cellfun(@(x) x(1), ListDelitemp);%2026.11.22
+            %Labels = categorical(cellfun(@(x) x(1:ListDeli-1), ListFn, 'UniformOutput', false));%2026.11.22
+            Labels = categorical(regexprep(ListFn,'_.*$',''));%2026.11.22
+
             LabelUni = unique(Labels);
             for id_label = 1:numel(LabelUni)
                 ListFnID{id_label} = find(Labels == LabelUni(id_label));
@@ -136,7 +139,7 @@ switch select_mode
 end
 
 for ii = 1:numel(List_fn_mov_cat)
-    fprintf('%d:%s \  %s\n',ii,List_pn_mov_cat{ii}, List_fn_mov_cat{ii});
+    fprintf('%d:%s\\%s\n',ii,List_pn_mov_cat{ii}, List_fn_mov_cat{ii});
 end
 
 if exist('List_fn_mov_cat','var')
@@ -162,10 +165,6 @@ if ~exist([pn_save '\DataBase_filter.mat'],'file')
     DataBase_filter=[];
     save([pn_save '\DataBase_filter.mat'],'DataBase_filter');
 end
-
-%addpath('C:\Users\gengoro\Dropbox (Scripps Research)\_OriginalSoftwares\MATLAB program CF\_DeepLearning\MovieFilter\_SOM');
-%pn_mov = 'C:\Users\gengoro\SynologyDrive\test';
-%fn_mov = 'PTZ20230717-1_1_crop1350_crop1.avi';
 
 yn_save_heavy_fig = 'n';%時間がかかる
 yn_plot = input('\nyn_plot y/n []=skip \n','s');
@@ -405,6 +404,7 @@ end
 %-------------------------------------------------------------------------
 
 %-------------------------------------------------------------------------
+
 %-------------------------------------------------------------------------
 load([pn_save '\DataBase_filter.mat']);
 for id_data = 1:numel(DataBase_filter.pn_filter.top)
@@ -413,6 +413,7 @@ end
 
 ListData = 1;%input('Type Input List\n');
 fprintf('DataBase_filter [ListData= %s] imported \n',num2str(ListData));
+
 for id_dataset = 1:numel(ListData)
     id_data = ListData(id_dataset);
     fprintf('Current file is %s\n',DataBase_filter.pn_filter.top{id_data});
@@ -422,13 +423,14 @@ for id_dataset = 1:numel(ListData)
 
         Points_Traj_pair = DataBase_filter.(selectWB).Points_Traj_pair{id_data};
         Parameter = DataBase_filter.(selectWB).Parameter{id_data};
+
         [MOV_onoff, Info_MOV_onoff] = make_moviefilter_from_traj(Points_Traj_pair.ref,Points_Traj_pair.found, Parameter.margin_start, Parameter.margin_stop, selectWB);%入力movie filterサンプル作成
+
         if yn_py == 'y'
             result = mod2.make_moviefilter_from_traj(Points_Traj_pair_py.ref, Points_Traj_pair_py.found, int32(Parameter.margin_start), int32(Parameter.margin_stop),py.str(char(selectWB)));
             MOV_onoff_py = result{1};
             Info_MOV_onoff_py = result{2};
         end
-        
         
         fprintf('N data for %s of %dth Data is %d\n',selectWB,id_dataset,numel(MOV_onoff));
 
@@ -450,6 +452,7 @@ for id_wb = 1:numel(List_selectWB)
 end
 
 %-------------------------------------------------------------------------
+
 %-------------------------------------------------------------------------
 if exist([pn_save '\DataBase_SOM.mat'],'file')
     load([pn_save '\DataBase_SOM.mat']);
@@ -465,27 +468,6 @@ DataBase_SOM.MOV_onoff_stack{id_data_som} = MOV_onoff_stack;
 DataBase_SOM.MOV_onoff_stack{id_data_som} = MOV_onoff_stack;
 DataBase_SOM.Info_MOV_onoff_stack{id_data_som} = Info_MOV_onoff_stack;
 DataBase_SOM.ListData{id_data_som} = ListData;
-
-sel_SOM = input('1:Embedding 3D CNN before SOM [not good] 2:SOM only [good], just enter = 2\n');
-if isempty(sel_SOM)
-    sel_SOM = 2;
-end
-switch sel_SOM
-    case 1
-        mapSize = input('Type mapSize, just enter = 8 [:8x8=64]\n');
-        if isempty(mapSize)
-            mapSize = 8;
-        end
-        miniBatchSize = input('Type miniBatchSize, just enter = 192, reduce it if GPU overflows');
-        if isempty(miniBatchSize)
-            miniBatchSize = 192;
-        end
-    case 2
-        yn_normW = input('Normalize SOM weight yn, n:sometimes better, just enter = y\n','s');
-        if isempty(yn_normW)
-            yn_normW = 'y';
-        end
-end
 
 %エンコーダ手動選別　2026_11_01
 h_temp = figure;
@@ -510,6 +492,28 @@ for id_wb = 1:numel(List_selectWB)
     h=gcf;h.Name = [h.Name, selectWB, '-Cen Wdist'];
 end
 
+%SOM前処理指定
+sel_SOM = input('1:Embedding 3D CNN before SOM [not good] 2:SOM only [good], just enter = 2\n');
+if isempty(sel_SOM)
+    sel_SOM = 2;
+end
+switch sel_SOM
+    case 1
+        mapSize = input('Type mapSize, just enter = 8 [:8x8=64]\n');
+        if isempty(mapSize)
+            mapSize = 8;
+        end
+        miniBatchSize = input('Type miniBatchSize, just enter = 192, reduce it if GPU overflows');
+        if isempty(miniBatchSize)
+            miniBatchSize = 192;
+        end
+    case 2
+        yn_normW = input('Normalize SOM weight yn, n:sometimes better, just enter = y\n','s');
+        if isempty(yn_normW)
+            yn_normW = 'y';
+        end
+end
+
 ResizeSide = input('Resize RFs?, if yes type pixel number of a suqre side, if not just enter\n');
 yn_plot_som_plane = input('Show SOM plane y/n, takes time if RF is too many, just enter = n\n','s');
 if isempty(yn_plot_som_plane)
@@ -521,6 +525,7 @@ for id_wb = 1:numel(List_selectWB)
     selectWB = List_selectWB{id_wb};
 
     MOV_onoff_all = MOV_onoff_stack.(selectWB);%エンコーダ選別データ取り込み　2026_11_01
+
     MOV_onoff_sel = MOV_onoff_all(List_sel.(selectWB));%エンコーダ選別データ取り込み　2026_11_01
 
     Info_MOV_onoff = Info_MOV_onoff_stack.(selectWB);
