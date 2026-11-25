@@ -11,6 +11,10 @@ if exist([pn_main '\' fn_datalocation],'file')
 end
 
 folder_style = input('Is folder style 1: grandparant folder/category folder/avi files 2: parent folder/CategoryName_***.avi, just enter = 2 \n');
+if isempty(folder_style)
+    folder_style = 2;
+end
+
 try
     pn_crop2 = uigetdir(pn_def,'select the grandparent or parent folder that includes avi files to encode\n');
 catch
@@ -210,23 +214,31 @@ if sel_start <=1
         end
         %tag_CC = input('Type Tag for CC such as 8x8\n','s');
         tag = [tag_RFMap, '_' cc_mode];
+
+        fprintf('\nEncoding movie data\n');
         %pn_CC = f_MakeMovieFilterSeq3x3_cube(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection);
         %pn_CC = f_MakeMovieFilterSeq3x3_cube_GPU_parfor(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input);
         %[pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame);
         [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,'yn_align_T',yn_align_T);
 
 end
+
 if sel_start <=2
-        fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,'yn_skip_fig','y');
+    fprintf('\nIntegrating CC outputs to be exported as .mat files\n');
+    fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,'yn_skip_fig','y');
 end
+
 if sel_start <=3
+    fprintf('\nExporting integrated CC outputs as images\n');
     if ~exist('fn_full_CC_hyper_stack','var')
         [fn_temp, pn_temp] = uigetfile(pn_CC,'Select CC_hyper_stack.mat');
         fn_full_CC_hyper_stack = [pn_temp,'\',fn_temp];
     end
     f_Write_hyper_CC_var3x3x3Ch(fn_full_CC_hyper_stack);
 end
+
 if sel_start <=4
+    fprintf('\nReorganizing the exported CC image files\n');
     pn_export_3Ch = [fileparts(pn_crop2) ,'\DeepLearn', tag];
     mkdir(pn_export_3Ch);
 

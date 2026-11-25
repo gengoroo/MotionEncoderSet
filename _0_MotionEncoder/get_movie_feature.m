@@ -16,10 +16,18 @@ function [Points,Pos] = get_movie_feature(fn_full,varargin)
 
     if ~isempty(intersect(DIM_select,3))
         Pos.Feature.z = [];
-        for id_z = 1:size(IM,3)
+
+        WaitMessage = parfor_wait(size(IM,3),'Waitbar',true);%2026.11.24
+        parfor id_z = 1:size(IM,3)%2026.11.24
+            WaitMessage.Send;%2026.11.24
             im = IM(:,:,id_z);
-            Points.z{id_z} = detectSIFTFeatures(im);
+            z{id_z} = detectSIFTFeatures(im);%2026.11.24
 	        %[Features.z{ii},Valid_points.z{ii}] = extractFeatures(im,Points{ii});
+        end
+        Points.z = z;%2026.11.24
+        WaitMessage.Destroy;%2026.11.24
+        
+        for id_z = 1:size(IM,3)
             ndata = size(Points.z{id_z}.Location,1);
             %for ii = 1:ndata
                 add = [Points.z{id_z}.Location, repmat(id_z,ndata,1)];
@@ -30,10 +38,18 @@ function [Points,Pos] = get_movie_feature(fn_full,varargin)
 
     if ~isempty(intersect(DIM_select,1))
         Pos.Feature.x = [];
-        for id_x = 1:size(IM,1)
+
+        WaitMessage = parfor_wait(size(IM,1),'Waitbar',true);%2026.11.24
+        parfor id_x = 1:size(IM,1)%2026.11.24
+            WaitMessage.Send;%2026.11.24
             im = reshape(IM(id_x,:,:),size(IM,2),size(IM,3));
-            Points.x{id_x} = detectSIFTFeatures(im);
+            x{id_x} = detectSIFTFeatures(im);%2026.11.24
 	        %[Features.x{ii},Valid_points.x{ii}] = extractFeatures(im,Points{ii});
+        end
+        Points.x = x;%2026.11.24
+        WaitMessage.Destroy;%2026.11.24
+
+        for id_x = 1:size(IM,1)%2026.11.24
             ndata = size(Points.x{id_x}.Location,1);
             %for ii = 1:ndata
                 add = [Points.x{id_x}.Location(:,2),repmat(id_x,ndata,1),Points.x{id_x}.Location(:,1)];%経験則

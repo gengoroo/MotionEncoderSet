@@ -17,20 +17,26 @@ function PairOverlap = find_overlap(Salient_ref,Salient_search,Salient_ref_all, 
     nPos = size(Salient_ref.Pos,1);
     counter = 0;
     for id = 1:nPos
-	    PosXYZ= Salient_ref.Pos(id,:);
-	    id_slice=Salient_ref.Pos(id,3);
-        r = Salient_ref.Scale(id)*1.5*1.5;%σの１．５倍
-	    id_feature = Salient_ref.id_feature(id);
+	    PosXYZ(id,:)= Salient_ref.Pos(id,:);%2026.11.24
+	    id_slice(id)=Salient_ref.Pos(id,3);%2026.11.24
+        r(id) = Salient_ref.Scale(id)*1.5*1.5;%σの１．５倍%2026.11.24
+	    id_feature(id) = Salient_ref.id_feature(id);%2026.11.24
+    end
+    List_feature_search = Salient_search.id_feature;%2026.11.24
+    parfor id = 1:nPos%2026.11.24
+        %List_feature_search = Salient_search.id_feature;%2026.11.24
+	    List_Found{id} = search_cylinder(PosXYZ(id,:), XYZ, r(id), Range, List_feature_search);%2026.11.24
+    end
+    for id = 1:nPos
+        Found = List_Found{id};%2026.11.24
 
-        List_feature_search = Salient_search.id_feature;
-	    Found = search_cylinder(PosXYZ, XYZ, r, Range, List_feature_search);
 	    if ~isempty(Found.id_slice)
             %fprintf('Found!\n');
 		    counter = counter + 1;
-		    PairOverlap.ref.id_slice(counter) = id_slice;
-		    PairOverlap.ref.id_feature(counter)= id_feature;
-		    PairOverlap.ref.Location(counter,:) =PosXYZ;
-		    PairOverlap.ref.Scale(counter) = r;
+		    PairOverlap.ref.id_slice(counter) = id_slice(id);%2026.11.24
+		    PairOverlap.ref.id_feature(counter)= id_feature(id);%2026.11.24
+		    PairOverlap.ref.Location(counter,:) =PosXYZ(id,:);%2026.11.24
+		    PairOverlap.ref.Scale(counter) = r(id);%2026.11.24
 		    PairOverlap.found.id_slice(counter) = Found.id_slice;
             PairOverlap.found.id_feature(counter) = Found.id_feature;
             PairOverlap.found.Location(counter,:) = Found.Pos;

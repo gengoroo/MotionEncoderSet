@@ -289,6 +289,13 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     fn_target = strcat(pn_CC, '\', fn_RF, '.mat');
     copyfile(fn_full_RFMap, fn_target);
 
+    g = gpuDevice;
+    fprintf('\n%s found\n',g.Name);
+    vRAM_GB  = g.AvailableMemory/1024^3;
+    fprintf('Available VRAM = %.2f GB\n', vRAM_GB);
+    nWorkers = floor(vRAM_GB/1);
+    fprintf('%d workers are available\n',nWorkers);
+    parpool(nWorkers);
     WaitMessage = parfor_wait(numel(List_avi), 'Waitbar', true);
     parfor id_movie = 1:numel(List_avi)
         makeCC_GPU_file(List_avi(id_movie).name, pn_movie, pn_CC, InfoEncoder, InfoMovie, 'tag',tag,'MovieXYresize',MovieXYresize);% MovieXYresize 2026_10_08

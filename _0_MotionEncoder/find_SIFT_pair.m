@@ -35,7 +35,9 @@ end
 
 function [ListTrajPos, ListTrajPos_ID] = find_traj_by_pos(List_POS,Traj,threshold)
 
-    for id_pos = 1:size(List_POS,1)
+    WaitMessage = parfor_wait(size(List_POS,1),'Waitbar',true);
+    parfor id_pos = 1:size(List_POS,1)%2026.11.24
+        WaitMessage.Send;
         POS = List_POS(id_pos,1:3);
         A = cellfun(@(x) sum((x(:,1:3)-POS).^2,2), Traj, 'UniformOutput', false);
         ListTraj = find(cellfun(@(x) ~isempty(find(x<threshold)) , A));
@@ -49,6 +51,7 @@ function [ListTrajPos, ListTrajPos_ID] = find_traj_by_pos(List_POS,Traj,threshol
             ListTrajPos_ID{id_pos} = [ListTrajPos_ID{id_pos}; repmat(ii,nfound,1), List_id_pos];
         end
     end
+    WaitMessage.Destroy;
     
 end
 

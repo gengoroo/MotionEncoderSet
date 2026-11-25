@@ -29,9 +29,10 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         end
         ListDirID = find(ListDirYN==1);
         clear ListDir
+
         for ii = 1:numel(ListDirID)
             ListDir{ii} = strcat(pn_CC, '\', FileList(ListDirID(ii)).name);
-            fprintf('%d: %s\n',ii,FileList(ListDirID(ii)).name);
+            %fprintf('%d: %s\n',ii,FileList(ListDirID(ii)).name);%2026.11.24
         end
         %ListDirSelect = input('Select Dir List to calc CC\n');
         ListDirSelect = 1:numel(ListDir);% select all folder automatic
@@ -42,13 +43,16 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     
     note = '';
     List_pn_wo_CC_allCut={};
+    fprintf('\nTotal %d files\n',numel(pn_im_stack));%2026.11.24
+    fprintf('Loading...\n');
     for id_dataset = 1:numel(pn_im_stack)
-        fprintf('%d out of %d \n',id_dataset,numel(pn_im_stack));
         fn_CC_allcut_full = strcat(pn_im_stack{id_dataset},'\CC_allcut.mat');
 
         if ~exist(fn_CC_allcut_full,'file')
             List_pn_wo_CC_allCut = [List_pn_wo_CC_allCut; pn_im_stack{id_dataset}];
         else
+            fprintf('%d:%s\n',id_dataset,fn_CC_allcut_full);%2026.11.24
+
             load(fn_CC_allcut_full);
             if exist('dOFFvsON','var')%2024.02.03
                 %ListSliceSel = select_SliceOf(dOFFvsON);%2026.11.23
@@ -247,6 +251,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     fn_full_CC_hyper_stack = strcat(pn_parent_cc,'\CC_hyper_stack.mat');
     %--------------------------------------------------------------------------------------------------------
     %--------------------------------------------------------------------------------------------------------
+    fprintf('Writing CC_rev_hyper images\n');%2026.11.24
     pn_rev_hyper = strcat(pn_parent_cc,'\CC_rev_hyper', tag);
     mkdir(pn_rev_hyper);
     factor1 = 1;%1/(max(max(max(CC_rev_hyper_stack))));
@@ -255,6 +260,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         fn_cut = strcat(ListFnMovie{ii},'cut',num2str(ListCutNumber{ii}));
 	    imwrite(factor1*CC_rev_hyper_stack(:,:,ii),strcat(pn_rev_hyper, '\', fn_cut, '.tif'));   
     end
+
     pn_hyper = strcat(pn_parent_cc,'\CC_hyper', tag);
     mkdir(pn_hyper);
     factor1 = 1;%1/(max(max(max(CC_hyper_stack))));
@@ -267,6 +273,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     %--------------------------------------------------------------------------------------------------------
 
     %--------------------------------------------------------------------------------------------------------
+    fprintf('Writing CC_var_rev_hyper images\n');%2026.11.24
     pn_var_rev_hyper = strcat(pn_parent_cc,'\CC_var_rev_hyper', tag);
     mkdir(pn_var_rev_hyper);
     factor1 = 1;%1/max((max(max(max(CC_var_rev_hyper_stack)))));
@@ -292,6 +299,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
             end
         end
     end
+
+    fprintf('Writing CC_var_hyper images\n');%2026.11.24
     pn_var_hyper = strcat(pn_parent_cc,'\CC_var_hyper', tag);
     mkdir(pn_var_hyper);
     factor1 = 1;%1/max(max(max(max(CC_var_hyper_stack))));
@@ -332,6 +341,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     % save data and images
     %--------------------------------------------------------------------------------------------------------
     % new, Single Cell
+    fprintf('Writing single cell images\n');%2026.11.24
+
     pn_single_CC = strcat(pn_parent_cc,'\CC_single', tag);
     mkdir(pn_single_CC);
     pn_single_CC_var = strcat(pn_parent_cc,'\CC_var_single', tag);
@@ -366,6 +377,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         end
     end
     %--------------------------------------------------------------------------------------------------------
+    fprintf('Writing CC_var_hyper_min images\n');%2026.11.24
+
     for ii = 1:size(CC_var_rev_hyper_min_stack,4)  
         fn_cut = strcat(ListFnMovie{ii},'cut',num2str(ListCutNumber{ii}));
         im_write = factor1*CC_var_rev_hyper_min_stack(:,:,:,ii);
@@ -385,6 +398,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     
     %--------------------------------------------------------------------------------------------------------
     % new
+    fprintf('Writing CC_var_rev_hyper_min images\n');%2026.11.24
     pn_rev_hyper = strcat(pn_parent_cc,'\CC_var_rev_hyper_min', tag);
     mkdir(pn_rev_hyper);
     factor1 = 1;%1/max(max(max(max(CC_var_rev_hyper_min_stack))));
@@ -394,8 +408,12 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         im_write(:,:,3) = zeros(size(im_write,1),size(im_write,2));
 	    imwrite(im_write,strcat(pn_rev_hyper, '\', fn_cut, '.tif'));   
     end
+
+    fprintf('Writing CC_var_hyper_min images\n');%2026.11.24
     pn_hyper = strcat(pn_parent_cc,'\CC_var_hyper_min', tag);
-    mkdir(pn_hyper);
+    if ~exist(pn_hyper,'dir')
+        mkdir(pn_hyper);
+    end
     factor1 = 1;%1/max(max(max(max(CC_var_hyper_min_stack))));
     for ii = 1:size(CC_var_hyper_min_stack,4)
         fn_cut = strcat(ListFnMovie{ii},'cut',num2str(ListCutNumber{ii}));
@@ -406,6 +424,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     % save data and images
     
     % new
+    fprintf('Writing CC_var_rev_hyper_max images\n');%2026.11.24
     pn_rev_hyper = strcat(pn_parent_cc,'\CC_var_rev_hyper_max', tag);
     mkdir(pn_rev_hyper);
     factor1 = 1;%1/max(max(max(max(CC_var_rev_hyper_max_stack))));
@@ -415,6 +434,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         im_write(:,:,3) = zeros(size(im_write,1),size(im_write,2));
 	    imwrite(im_write,strcat(pn_rev_hyper, '\', fn_cut, '.tif'));   
     end
+
+    fprintf('Writing CC_var_hyper_max images\n');%2026.11.24
     pn_hyper = strcat(pn_parent_cc,'\CC_var_hyper_max', tag);
     mkdir(pn_hyper);
     factor1 = 1;%1/max(max(max(max(CC_var_hyper_max_stack))));
@@ -427,6 +448,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     % save data and images
     %--------------------------------------------------------------------------------------------------------
     % new voting
+    fprintf('Writing CC_var_rev_hyper_vote & CC_var_hyper_vote images\n');%2026.11.24
+
     nVote = size(CC_var_rev_hyper_stack,3)/nCh;
     for id_vote = 1:nVote
         ListCh = (nCh*id_vote-1):nCh*id_vote;% for cube, error correct
@@ -455,7 +478,9 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     %--------------------------------------------------------------------------------------------------------
     save(strcat(pn_hyper,'\CC_hyper_stack.mat'),'CC_hyper_stack','AveSumCC','OrderCC','ListFnMovie','ListCutNumber');
     pn_rev_hyper = strcat(pn_parent_cc,'\CC_rev_hyper', tag);
-    mkdir(pn_rev_hyper);
+    if ~exist(pn_rev_hyper,'dir')
+        mkdir(pn_rev_hyper);
+    end
     save(strcat(pn_rev_hyper,'\CC_rev_hyper_stack.mat'),'CC_rev_hyper_stack','AveSumCC','OrderCC','ListFnMovie','ListCutNumber');
     %---------------------------------------------------------------------------------------------------
     

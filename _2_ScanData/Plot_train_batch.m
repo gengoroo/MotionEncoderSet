@@ -46,7 +46,7 @@ function Plot_train_batch()
     g = gpuDevice;
     fprintf('%s detected\n',g.Name)
     fprintf('Avaiable vRAM is %.2fGB\n',g.AvailableMemory/(10^9));
-    nWorkers = floor(g.AvailableMemory/(2.5*10^9));
+    nWorkers = floor(g.AvailableMemory/(1.8*10^9));
     fprintf('%d workers can operate\n',nWorkers);
     parpool(nWorkers);%2026_10_29
     WaitMessage = parfor_wait(numel(ListPn), 'Waitbar', true);

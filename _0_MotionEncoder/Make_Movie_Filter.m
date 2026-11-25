@@ -281,6 +281,7 @@ yn_save = 'y';
 %List_selectWB = {'b'};
 for id_wb = 1:numel(List_selectWB)
     selectWB = List_selectWB{id_wb};
+    fprintf('\nThis process finds SIFT trajectories for %s-centered encorders\n',selectWB);%2026.11.24
     ListFigStart = findall(groot,'Type','figure');%開いているfig取得
     switch selectWB 
 	    case 'b'

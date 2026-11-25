@@ -56,27 +56,43 @@ function f_Write_hyper_CC_var3x3x3Ch(fn_full_CC_hyper_stack)
     for id_cut = 1:size(CC_var_hyper_stack,4)
         try
             fn_cut = [ListFnMovie{id_cut},'cut',num2str(ListCutNumber{id_cut})];
+
+            % 2026.11.24 移動　overflowファイルは出力しない
+            nSlice = size(CC_var_hyper_stack,3)/nCh;
+            for id_slice = 1:nSlice
+                ListCh = nCh*(id_slice-1)+1:nCh*id_slice;
+                im_write = factor1*CC_var_hyper_stack(:,:,ListCh,id_cut);
+                if id_slice==1
+                    imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'));   
+                else
+                    imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'),'WriteMode','append');   
+                end
+            end
+
+
         catch
             %------------------------------------------------------
             % overflow エラーメッセージ
             if ~exist('ListFnMovie','var')
                 fprintf('ListFnMovie is missing\n');
             elseif numel(ListFnMovie) < id_cut
-                fprintf('id_cuts exceeds ListFnMovie{}\n');
+                %fprintf('id_cuts exceeds ListFnMovie{}\n'); % 2026.11.24
             end
             %-----------------------------------------------------
             fn_cut = ['fn_overflow' num2str(id_cut) 'cut_overflow' num2str(id_cut)];
         end
-        nSlice = size(CC_var_hyper_stack,3)/nCh;
-        for id_slice = 1:nSlice
-            ListCh = nCh*(id_slice-1)+1:nCh*id_slice;
-            im_write = factor1*CC_var_hyper_stack(:,:,ListCh,id_cut);
-            if id_slice==1
-                imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'));   
-            else
-                imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'),'WriteMode','append');   
-            end
-        end
+
+        % 2026.11.24 移動　overflowファイルは出力しない
+        %nSlice = size(CC_var_hyper_stack,3)/nCh;
+        %for id_slice = 1:nSlice
+        %    ListCh = nCh*(id_slice-1)+1:nCh*id_slice;
+        %    im_write = factor1*CC_var_hyper_stack(:,:,ListCh,id_cut);
+        %    if id_slice==1
+        %        imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'));   
+        %    else
+        %        imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'),'WriteMode','append');   
+        %    end
+        %end
     
     end
     
@@ -127,20 +143,23 @@ function var_hyper_offmatch_3ChStack_writer(pn_hyper,CC_var_hyper_stack,ListFnMo
     for id_cut = 1:size(CC_var_hyper_stack,3)
         try
             fn_cut = [ListFnMovie{id_cut},'cut',num2str(ListCutNumber{id_cut})];
+
+            im_write = factor1*CC_var_hyper_stack(:,:,id_cut);%2026.11.24　overflowファイルは出力しない
+            imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'));%2026.11.24 overflowファイルは出力しない  　
         catch
             %------------------------------------------------------
             % overflow エラーメッセージ
             if ~exist('ListFnMovie','var')
                 fprintf('ListFnMovie is missing\n');
             elseif numel(ListFnMovie) < id_cut
-                fprintf('id_cuts exceeds ListFnMovie{}\n');
+                %fprintf('id_cuts exceeds ListFnMovie{}\n');% 2026.11.24
             end
             %-----------------------------------------------------
             fn_cut = ['fn_overflow' num2str(id_cut) 'cut_overflow' num2str(id_cut)];
         end
 
-        im_write = factor1*CC_var_hyper_stack(:,:,id_cut);
-        imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'));   
+        %im_write = factor1*CC_var_hyper_stack(:,:,id_cut);%2026.11.24　overflowファイルは出力しない
+        %imwrite(im_write,strcat(pn_hyper, '\', fn_cut, '.tif'));%2026.11.24   overflowファイルは出力しない
 
     end
 end
