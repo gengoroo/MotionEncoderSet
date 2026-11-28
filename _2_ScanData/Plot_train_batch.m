@@ -43,12 +43,26 @@ function Plot_train_batch()
     yn_save = 'y';
 
     delete(gcp('nocreate'));%2026_10_29 二重に作るとエラー
+    c = parcluster('Processes');
+    out = evalc('feature(''numcores'')');
+    tok = regexp(out,'(\d+)\s+physical cores','tokens','once');
+    numPhysicalCores = str2double(tok{1});
+    c.NumWorkers = numPhysicalCores;
+    if exist('R:\','dir')
+        tempDir = 'R:\MATLABTemp';
+        if ~exist(tempDir,'dir')
+            mkdir(tempDir);
+        end
+        c.JobStorageLocation = tempDir;
+    end
+
     g = gpuDevice;
     fprintf('%s detected\n',g.Name)
     fprintf('Avaiable vRAM is %.2fGB\n',g.AvailableMemory/(10^9));
     nWorkers = floor(g.AvailableMemory/(1.8*10^9));
     fprintf('%d workers can operate\n',nWorkers);
     parpool(nWorkers);%2026_10_29
+    
     WaitMessage = parfor_wait(numel(ListPn), 'Waitbar', true);
     parfor id_pn = 1:numel(ListPn)
         Plot_train('pn',ListPn{id_pn},'fn_exc_fullpath',fn_exc_fullpath,'stride',stride,'filtersize',filtersize,'rand_use',rand_use,'List_rand',List_rand,'yn_save',yn_save,'yn_fast_mode',yn_fast_mode);
@@ -56,6 +70,8 @@ function Plot_train_batch()
     end
     WaitMessage.Destroy
 
+    FinishBeep;
+    
     % integrate SliceOfCH*
     for ii = 1:numel(List_rand)
         id_rand = List_rand(ii);
@@ -65,6 +81,7 @@ function Plot_train_batch()
     % save codes 
     [void, pn_code_last] = fileparts(pn_main);
     zip([pn_top, '\' pn_code_last '.zip'],pn_main);
+    
 end
 
 
@@ -199,4 +216,5 @@ function Plot_train(varargin)
             'List_rand','rand_use','List_pick_ratio','nFilter','learn_rate');
         saveas(h, [pn_save '\' h.Name '.fig'],'fig');
     end
+    
 end

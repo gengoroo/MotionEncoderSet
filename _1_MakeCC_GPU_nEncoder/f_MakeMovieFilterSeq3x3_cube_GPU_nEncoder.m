@@ -25,7 +25,7 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         end
         if strcmp(varargin{ii},'nSection')
             nSection = varargin{ii+1};
-            tag = [tag '_' num2str(nSection(1)) 'x' num2str(nSection(2)) 'Gri'];
+            tag = [tag '_' num2str(nSection(1)) 'Grid'];
         end
         if strcmp(varargin{ii},'SideEncoder')
             SideEncoder = varargin{ii+1};
@@ -34,9 +34,15 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         if strcmp(varargin{ii},'MovieXYresize')%2026_10_08
             MovieXYresize = varargin{ii+1};
             if ~isempty(MovieXYresize)
-                tag = [tag '_movRsz' num2str(MovieXYresize(1)) 'x' num2str(MovieXYresize(2)) 'Pix'];
+                tag = [tag '_Rsz' num2str(MovieXYresize(1))];
             end
         end
+        if strcmp(varargin{ii},'XYsizeFinal')%2026_10_08
+            XYsizeFinal = varargin{ii+1};
+        end
+
+
+        
 
     end
    
@@ -196,6 +202,7 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     
     [MF, addtag] = select_encoder(MF,'fn_full_RFMap',fn_full_RFMap);% select number of encoders
     tag = [tag, addtag];
+    tag = [tag,'_', num2str(size(MF.RFMap,1)), 'Pix'];%Side pix of an encoder
 
     %2026.11.13
     if yn_align_T == 'y'% if ON peak exists after OFF peak in RF_black, x(-1)
@@ -289,11 +296,26 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     fn_target = strcat(pn_CC, '\', fn_RF, '.mat');
     copyfile(fn_full_RFMap, fn_target);
 
+    c = parcluster('Processes');
+    out = evalc('feature(''numcores'')');
+    tok = regexp(out,'(\d+)\s+physical cores','tokens','once');
+    numPhysicalCores = str2double(tok{1});
+    c.NumWorkers = numPhysicalCores;
+    if exist('R:\','dir')
+        tempDir = 'R:\MATLABTemp';
+        if ~exist(tempDir,'dir')
+            mkdir(tempDir);
+        end
+        c.JobStorageLocation = tempDir;
+    end
+    %saveProfile(c);
+    delete(gcp('nocreate'));
+
     g = gpuDevice;
     fprintf('\n%s found\n',g.Name);
     vRAM_GB  = g.AvailableMemory/1024^3;
     fprintf('Available VRAM = %.2f GB\n', vRAM_GB);
-    nWorkers = floor(vRAM_GB/1);
+    nWorkers = max(1,min(c.NumWorkers,floor(2.8*vRAM_GB/((XYsizeFinal(1)/200)^2))));
     fprintf('%d workers are available\n',nWorkers);
     parpool(nWorkers);
     WaitMessage = parfor_wait(numel(List_avi), 'Waitbar', true);

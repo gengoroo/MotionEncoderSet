@@ -2,6 +2,11 @@
 % 2023.12.21 f_Make_hyper_CC_var3X3_rev2_f1
 clear;
 fprintf('variants cleared\n');
+
+c = parcluster('Processes');
+c.JobStorageLocation = 'R:\MATLABTemp';
+saveProfile(c);
+
 %------------------------------------------------------------
 mfn = mfilename('fullpath');
 [pn_main, fn_main] = fileparts(mfn);
@@ -47,23 +52,31 @@ if sel_start <=4
     List = dir(fullfile(pn_crop2,'*avi'));
     vidObj = VideoReader([pn_crop2 '\' List(1).name]);
     Size_movie = [vidObj.Height, vidObj.Width, vidObj.BitsPerPixel];
+    XYsizeFinal = [Size_movie(1),Size_movie(2)];%2026.11.27
     %fprintf('Movie size is %s\n',num2str(Size_movie));
 end
 
 if sel_start <=1
 
-        MovieXYresize = [];%default
         tag_RFMap = [];
+
+        fprintf('\n1. When encoders are generated from movie data, movies are NOT resized before processing\n');
+        fprintf('2. To use natural encoders, movies NEED to be resized to find the best scale\n');
+        fprintf('ex, PTZ sample movie NEED to be resized to [200, 200]\n');
+        MovieXYresize = input('\nTo resize movies, type XY size [ ,  ]. Just enter = do not resize\n');%2026.11.27 added
+        if ~isempty(MovieXYresize)
+            XYsizeFinal = MovieXYresize;% overwritten
+        end
         
-        yn_flip_T = input('flip ON-OFF sequence in filter? y/n []=n','s');
+        yn_flip_T = input('flip ON-OFF sequence in filter? y/n Just enter=n','s');
         if isempty('yn_flip_T')
             yn_flip_T = 'n';
         end
-        yn_invert_IM = input('invert image pixel intensity in filter? y/n []=n','s');
+        yn_invert_IM = input('invert image pixel intensity in filter? y/n Just enter=n','s');
         if isempty('yn_invert_IM')
             yn_invert_IM = 'n';
         end
-        yn_align_T = input('invert [*-1] image pixel intensity of such opposie Encoders? y/n []=n','s');
+        yn_align_T = input('invert [*-1] image pixel intensity of such opposie Encoders? y/n Just enter=n','s');
         if isempty('yn_align_T')
             yn_align_T = 'n';
         end
@@ -120,28 +133,15 @@ if sel_start <=1
             % 2024.02.02
             fprintf('Movie size [obtained from 1st avi file] is %s\n',num2str(Size_movie));
 
-            if 1==2%2026_10_31 major update, SideEncoderは使わず
-            if isfield(DataBase{1}.input,'SideEncoder')
-                SideEncoder = DataBase{1}.input.SideEncoder;
-            else
-                SideEncoder10 = Size_movie(1:2)/10;
-                fprintf('To make 10x10 grids SideEncoder is %s\n',num2str(SideEncoder10));
-                SideEncoder = input('Type SideEncoder [  ,  ] [] for take above\n');
-                if isempty(SideEncoder)
-                    SideEncoder = SideEncoder10;
-                end
-            end
-            end
-
             RF_size = size(DataBase{1}.input.RFMap,1,2);
             fprintf('RFMap size is [%d, %d]\n', RF_size(1), RF_size(2)); 
             if yn_TrimRF == 'y'% Trim Encoder to fit Movie
-                %2026_10_31 major update
 
-                d1 = find(rem(Size_movie(1),1:Size_movie(1))==0); %縦pixの約数
+                %2026_10_31 major update
+                d1 = find(rem(XYsizeFinal(1),1:XYsizeFinal(1))==0); %縦pixの約数
                 idx1 = d1 <= RF_size(1);% Size_movie(1)以下の約数  
                 SideEncoder_trim(1) = max(d1(idx1));  %;%エンコーダのtrim後縦pix
-                d2 = find(rem(Size_movie(2),1:Size_movie(2))==0); %縦pixの約数
+                d2 = find(rem(XYsizeFinal(2),1:XYsizeFinal(2))==0); %縦pixの約数
                 idx2 = d2 <= RF_size(2);% Size_movie(1)以下の約数  
                 SideEncoder_trim(2) = max(d2(idx2));  %;%エンコーダのtrim後縦pix
     
@@ -149,7 +149,7 @@ if sel_start <=1
                 if SideEncoder_trim(1) ~= SideEncoder_trim(2)
                     error('Encoder must be square, Remake square encoder and trim movies instead!');
                 end
-                nSection_best = [Size_movie(1)/SideEncoder_trim(1), Size_movie(2)/SideEncoder_trim(2)];
+                nSection_best = [XYsizeFinal(1)/SideEncoder_trim(1), XYsizeFinal(2)/SideEncoder_trim(2)];
                 fprintf('nSection of movies for resized artRF are size movie/RF = [%d, %d]\n', nSection_best(1), nSection_best(2));
 
                 fprintf('Trim RFs and remake DataBase_RFMap**.mat as DataBase_RFMap**_trim.mat\n');
@@ -163,34 +163,21 @@ if sel_start <=1
 
             else% Trim movie to fit Encoder
                 %2026_10_31 major update SideEncoderは使わず、RFを調べる
-                %fprintf('RFMap size is %s\n',num2str(SideEncoder)); 
-                %nSection_best = floor(Size_movie(1:2)./SideEncoder);
-                nSection_best = floor([Size_movie(1)/RF_size(1), Size_movie(2)/RF_size(2)]);
-                %SideEncoder_input = input(['Type RFMap size pix [ ,  ]  []= ' num2str(SideEncoder(1:2)) '\n']);
+                nSection_best = floor([XYsizeFinal(1)/RF_size(1), XYsizeFinal(2)/RF_size(2)]);
                 SideEncoder_input = input(['Type RFMap size pix [ ,  ]  []= ' num2str(RF_size(1:2)) '\n']);
                 if isempty(SideEncoder_input)
                     SideEncoder_input = RF_size;
                 end
-                nSection = floor(Size_movie(1:2)./SideEncoder_input);
+                nSection = floor(XYsizeFinal(1:2)./SideEncoder_input);
             end
 
         else
+            % Use natural encoders
             SideEncoder = 20;
             fprintf('This mode use RFmaps from animals [%d, %d] pix, Range_frame 1:24\n',SideEncoder,SideEncoder);
             
-            MovieXYresize = input('Type MovieXYresize [ ,  ] to resize movies (adjust obj size to encoder size), just enter = [200, 200] \n');%2026.11.08 added
-            if isempty(MovieXYresize)    
-                MovieXYresize = [200, 200];%2026.11.08 added
-            end
-
-            nSection = [MovieXYresize(1)/SideEncoder, MovieXYresize(2)/SideEncoder];%2026.11.08
+            nSection = [XYsizeFinal(1)/SideEncoder, XYsizeFinal(2)/SideEncoder];%2026.11.27
             fprintf('Then, nSection is [%d, %d]\n',nSection(1), nSection(2));
-            %nSection = input('Type nSection [ ,  ] to cut movies, as [N x N] Grids of encoders, just enter = [10, 10] grids\n');
-            %if isempty(nSection)    
-                %nSection = [10, 10];%2023.12.18 added
-                %SideEncoder_input = Size_movie(1:2)./nSection;%2026.11.08 deleted
-            %end
-            %SideEncoder_input = MovieXYresize(1:2)./nSection;%2026.11.08added_Then deleted
 
             Range_frame = input('Type Range_frame to specify used frames to make encoders, just enter = 1:24\n');%2026.11.08 added
             if isempty(Range_frame)    
@@ -219,7 +206,7 @@ if sel_start <=1
         %pn_CC = f_MakeMovieFilterSeq3x3_cube(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection);
         %pn_CC = f_MakeMovieFilterSeq3x3_cube_GPU_parfor(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input);
         %[pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame);
-        [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,'yn_align_T',yn_align_T);
+        [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'XYsizeFinal',XYsizeFinal,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,'yn_align_T',yn_align_T);
 
 end
 
@@ -267,3 +254,5 @@ end
 
 [void, pn_main_last] = fileparts(pn_main);
 mkdir([pn_export_3Ch, '\', pn_main_last]);copyfile(pn_main, [pn_export_3Ch, '\', pn_main_last]);
+
+FinishBeep;

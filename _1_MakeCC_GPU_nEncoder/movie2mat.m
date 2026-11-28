@@ -13,11 +13,12 @@ function [Movie_Mat,ListFrame_startstop,nCut,duration,sec_per_frame] = movie2mat
             for id_frame = 1:nFramePerCut
                 vidObj.CurrentTime = cut_duration*(id_cut-1) + sec_filter_frame * id_frame;
                 frame = readFrame(vidObj);
-                if size(frame,1) >=size(frame,2)
-                    frame = imresize(frame,round(800*[1, size(frame,2)/size(frame,1)]));
-                else
-                    frame = imresize(frame,round(800*[size(frame,1)/size(frame,2),1]));
-                end
+                
+                %if size(frame,1) >=size(frame,2)%2026.11.26
+                %    frame = imresize(frame,round(800*[1, size(frame,2)/size(frame,1)]));%2026.11.26
+                %else%2026.11.26
+                %    frame = imresize(frame,round(800*[size(frame,1)/size(frame,2),1]));%2026.11.26
+                %end%2026.11.26
 
                 Movie_Mat(:,:,round(nFramePerCut*(id_cut-1) + id_frame)) = mean(frame,3);
                 fprintf('.');

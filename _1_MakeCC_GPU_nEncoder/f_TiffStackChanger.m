@@ -4,12 +4,14 @@ pn_output = [];
 
 fprintf('Copying output images to DeepLearning folder\n');
 tag = [];
+yn_pn_export_3Ch = 'n';
 for ii = 1:nargin-1
     if strcmp('pn_label',varargin{ii})
         pn_label = varargin{ii+1};
     end
     if strcmp('pn_export_3Ch',varargin{ii})
         pn_export_3Ch = varargin{ii+1};
+        yn_pn_export_3Ch = 'y';
     end
 end
 
@@ -25,15 +27,25 @@ end
 
 switch selector 
     case {3, 4}
-        if ~exist('pn_label','var');
+        if ~exist('pn_label','var')
             pn_label = input('Type pn_label\n','s');
         end
 end
 
+%WaitMessage = parfor_wait(numel(FileList), 'Waitbar', true);
 for id_file = 1:numel(FileList)
+    %WaitMessage.Send;
+
     pn = FileList(id_file).folder;
     fn = FileList(id_file).name;
     V = tiffreadVolume([pn '\' fn]);
+
+    % avoid parfor warning
+    V_write = [];
+    pn_parent = '';
+    pn_current = '';
+    im_copy_dim1cat = [];
+    im_copy_dim12cat = [];
 
     if rem(id_file,50)==0
         fprintf('%d percent done\n',round(100*id_file/numel(FileList)));
@@ -41,45 +53,47 @@ for id_file = 1:numel(FileList)
 
     switch selector
         case 1 
-            pn_save = [pn, '\' num2str(size(V_write,2)*size(V_write,3))  'Chx1'];
-            if ~exist(pn_save)
-                mkdir(pn_save);
-            end
             V_write = reshape(V,size(V,1),size(V,2),[]);% YxXxnCh
+            pn_save_case1 = [pn, '\' num2str(size(V_write,2)*size(V_write,3))  'Chx1'];
+            if ~isfolder(pn_save_case1)
+                mkdir(pn_save_case1);
+            end
             for id_slice = 1:size(V_write,3)
                 if id_slice == 1
-                    imwrite(V_write(:,:,id_slice),[pn_save '\' fn]);
+                    imwrite(V_write(:,:,id_slice),[pn_save_case1 '\' fn]);
                 else
-                    imwrite(V_write(:,:,id_slice),[pn_save '\' fn],'WriteMode','Append');
+                    imwrite(V_write(:,:,id_slice),[pn_save_case1 '\' fn],'WriteMode','Append');
                 end
             end
+
         case 2
             nSlice = size(V,3);
             for id_slice = 1:nSlice
-                pn_save{id_slice} = [pn, '\SliceOf3ch' num2str(id_slice)];
-                if ~exist(pn_save{id_slice})
-                    mkdir(pn_save{id_slice});
+                pn_save_case2 = [pn, '\SliceOf3ch' num2str(id_slice)];
+                if ~isfolder(pn_save_case2)
+                    mkdir(pn_save_case2);
                 end
                 V_write = reshape(V(:,:,id_slice,:),size(V,1),size(V,2),[]);% YxXx2
-                imwrite(V_write,[pn_save{id_slice} '\' fn]);
+                imwrite(V_write,[pn_save_case2 '\' fn]);
             end
+
         case 3
             if ~contains(pn,'offmatch')&&~contains(pn,'maxoffcc')
                 nSlice = size(V,3)*size(V,4);
                 for id_slice = 1:nSlice
                     [pn_parent, pn_current] = fileparts(pn);
-                    pn_save{id_slice} = [pn_parent '\' pn_current '\SliceOf1Ch' num2str(id_slice) '\' pn_label];
-                    if ~exist(pn_save{id_slice})
-                        mkdir(pn_save{id_slice});
+                    pn_save_case3 = [pn_parent '\' pn_current '\SliceOf1Ch' num2str(id_slice) '\' pn_label];
+                    if ~isfolder(pn_save_case3)
+                        mkdir(pn_save_case3);
                     end
                     id_a = ceil(id_slice/size(V,3));
                     id_b = rem(id_slice,size(V,3)) + 1;
                     V_write = V(:,:,id_a,id_b);
-                    imwrite(V_write,[pn_save{id_slice} '\' fn]);
+                    imwrite(V_write,[pn_save_case3 '\' fn]);
                 end
     
-                if exist('pn_export_3Ch','var')
-                    if ~exist([pn_export_3Ch '\' pn_current],'dir')
+                if yn_pn_export_3Ch == 'y'
+                    if ~isfolder([pn_export_3Ch '\' pn_current])
                         mkdir([pn_export_3Ch '\' pn_current]);
                     end
                     for id_slice = 1:nSlice
@@ -90,8 +104,8 @@ for id_file = 1:numel(FileList)
             else
                 % offmatch folder -----------------------------------------
                 [pn_parent, pn_current] = fileparts(pn);
-                if exist('pn_export_3Ch','var')
-                    if ~exist([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all'],'dir')
+                if yn_pn_export_3Ch == 'y'
+                    if ~isfolder([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all'])
                         mkdir([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all']);
                     end
                     copyfile([pn_parent '\' pn_current], [pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all']);
@@ -101,9 +115,9 @@ for id_file = 1:numel(FileList)
             end
             
         case 4
-            pn_save = [pn, '\' num2str(size(V,3)) 'Chx' num2str(size(V,3)) 'Ch_BigImage\' pn_label];
-            if ~exist(pn_save)
-                mkdir(pn_save);
+            pn_save_case4 = [pn, '\' num2str(size(V,3)) 'Chx' num2str(size(V,3)) 'Ch_BigImage\' pn_label];
+            if ~isfolder(pn_save_case4)
+                mkdir(pn_save_case4);
             end
             gridsize = 5;
             V_write = zeros([size(V,1)*size(V,3), size(V,2)*size(V,4)]);
@@ -136,6 +150,7 @@ for id_file = 1:numel(FileList)
                     V_write(StartX(id_block1,id_block2):StopX(id_block1,id_block2), StartY(id_block1,id_block2):StopY(id_block1,id_block2)) = im_copy_dim12cat;
                 end
             end
-            imwrite(uint8(round(V_write)),[pn_save '\' fn]);
+            imwrite(uint8(round(V_write)),[pn_save_case4 '\' fn]);
     end
 end
+%WaitMessage.Destroy

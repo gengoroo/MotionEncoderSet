@@ -43,37 +43,46 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
             %%%%%%%%%
             %%%%%%%%%
             %%%%%%%%%
-            Movie_deriv_Mat = Movie_Mat(:,:,2:end) -  Movie_Mat(:,:,1:end-1);
+            %Movie_deriv_Mat = Movie_Mat(:,:,2:end) -  Movie_Mat(:,:,1:end-1);%2026.11.26
 
             % changed to be able to tune nSection
             %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-            if ~isempty(SideEncoder)% synthetic RFの場合、はみ出しを切り取る。
-                crop_size = SideEncoder.*nSection;
-                Movie_Mat = Movie_Mat(1:crop_size(1), 1:crop_size(2), :);
-            end
-            if exist('SideEncoder','var')%2026_10_31
-                side_rf = SideEncoder(1);%scalar, square
-            else
-                side_rf = input('SideEncoder is missing type number, such as 20\n');
-            end
+            %if ~isempty(SideEncoder)% synthetic RFの場合、はみ出しを切り取る。%2026.11.26
+            %    crop_size = SideEncoder.*nSection;%2026.11.26
+            %    Movie_Mat = Movie_Mat(1:crop_size(1), 1:crop_size(2), :);%2026.11.26
+            %end%2026.11.26
+            %Movie_deriv_Mat = Movie_Mat(:,:,2:end) -  Movie_Mat(:,:,1:end-1);%2026.11.26
+            %if exist('SideEncoder','var')%2026_10_31%2026.11.26
+            side_rf = SideEncoder(1);%scalar, square
+            %else%2026.11.26
+            %    side_rf = input('SideEncoder is missing type number, such as 20\n');%2026.11.26
+            %end%2026.11.26
             fprintf('side_rf is %d, encoder is square\n',side_rf);
-            XYsize = nSection * side_rf;%2023.12.18
+            %XYsize = nSection * side_rf;%2023.12.18　%2026.11.26
             %XYsize= [200 200];%2023.12.18
             %nSection = XYsize/side_rf;%2023.12.18
             %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-            if ~isempty(MovieXYresize)
-                XYsize = MovieXYresize;
-                fprintf('Resizing to %s\n',num2str(XYsize));
+            Movie_intact_resize = Movie_Mat;%default
+            if ~isempty(MovieXYresize)%
+                    %XYsize = MovieXYresize;%2026.11.27
+                    %fprintf('Resizing to %s\n',num2str(XYsize));%2026.11.27
+                if MovieXYresize(1)~=size(Movie_Mat,1)||MovieXYresize(2)~=size(Movie_Mat,2)%2026_10_31
+                    fprintf('Resizing to %s\n',num2str(MovieXYresize));%2026.11.27
+                    Movie_intact_resize = imresize(Movie_Mat,MovieXYresize);%2026_10_31
+                    %Movie_deriv_resize = imresize(Movie_deriv_Mat,XYsize);%2026_10_31%2026_10_31
+                end
             end
-    
-            clear Movie_intact_resize;
-            clear Movie_deriv_resize;
-            for id_frame = 1:size(Movie_Mat,3)-1
-                Movie_intact_resize(:,:,id_frame) = imresize(Movie_Mat(:,:,id_frame),XYsize);
-                Movie_deriv_resize(:,:,id_frame) = imresize(Movie_deriv_Mat(:,:,id_frame),XYsize);
-            end
-    
+            %for id_frame = 1:size(Movie_Mat,3)-1%2026_10_31
+            %    Movie_intact_resize(:,:,id_frame) = imresize(Movie_Mat(:,:,id_frame),XYsize);%2026_10_31
+            %    Movie_deriv_resize(:,:,id_frame) = imresize(Movie_deriv_Mat(:,:,id_frame),XYsize);%2026_10_31
+            %end%2026_10_31
+
+            %はみ出しを切り取る。
+            crop_size = [side_rf, side_rf].*nSection;%2026.11.26
+            Movie_intact_resize = Movie_intact_resize(1:crop_size(1), 1:crop_size(2), :);%2026.11.26
+            Movie_deriv_resize = Movie_intact_resize(:,:,2:end) -  Movie_intact_resize(:,:,1:end-1);%2026.11.26
+
             switch sel_movie
                 case 'i'
                     add_fn = [tag '_i'];

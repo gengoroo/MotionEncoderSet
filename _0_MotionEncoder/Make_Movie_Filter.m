@@ -1,4 +1,18 @@
 clear;close all;
+
+c = parcluster('Processes');
+out = evalc('feature(''numcores'')');
+tok = regexp(out,'(\d+)\s+physical cores','tokens','once');
+numPhysicalCores = str2double(tok{1});
+c.NumWorkers = numPhysicalCores;
+if exist('R:\','dir')
+    tempDir = 'R:\MATLABTemp';
+    if ~exist(tempDir,'dir')
+        mkdir(tempDir);
+    end
+    c.JobStorageLocation = tempDir;
+end
+
 %2026_11_01 エンコーダのサイズを手動指定（大きすぎると精度下がるため）
 %-------------------------------------------------------------------------
 % 初期フォルダ

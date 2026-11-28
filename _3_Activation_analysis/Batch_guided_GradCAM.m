@@ -21,23 +21,36 @@ if datapath~=0
 end
 %-------------------------------------------------------------------------
 pn_top = datapath;
-if 1==2
-pn_class_movie = uigetdir(datapath,'select pn_anyclass of avi');
-pn_cc = uigetdir(pn_class_movie,'select pn_CC for analysis');
-[void, cc_words_temp] = fileparts(pn_cc);
-n_words = input([cc_words_temp ':How many words to specify cc folder\n']);
-cc_words = cc_words_temp(1:n_words);
-fprintf('%s specified as cc folder search word\n',cc_words);
-end
 visible = input('Type "on" or "off" to select figure display mode, just enter = on\n','s');
 if isempty(visible)
     visible = 'on';
 end
-%yn_process_attribute = input('Make max attribution map y/n, [just enter = answer later]','s');
+
 yn_process_attribute = input('Make max attribution map y/n, just enter = y','s');
 if isempty(yn_process_attribute)
     yn_process_attribute = 'y';
 end
+
+pn_movie = uigetdir('','select avi movie folder\n');
+SizeMovie = input('Type YX movie size (before resize, used area only) in [ , ]\n');
+yn_resized_movie = input('Are movies resized during training network? y/n, [artificial encoder = usually n, natural encoder = usually y]\n','s');
+if yn_resized_movie ~= 'y'
+    nPixEncoder = input('Type side lengh [pix] of an encoder');
+end
+nNeuron = input('Type number of Encoders\n');
+
+fprintf('Minimal GradCAM data is saved in "_SliceOfAllCh/Results.mat", see Results(mov_id).guided_GradCAM_bestCh\n');
+yn_make_figures = input('\nMake& save figures in each category folder? [takes time] y/n, just enter = y\n','s');
+if isempty(yn_make_figures)
+    yn_make_figures = 'y';
+end
+if yn_make_figures == 'y'
+    yn_save_original_fig = input('Save original fig files or tif only? y/n, just enter = n','s');
+    if isempty(yn_save_original_fig)
+        yn_save_original_fig = 'n';
+    end
+end
+
 %-------------------------------------------------------------------------
 % AttriMap作成
 ListSliceOf = dir(fullfile(datapath,'SliceOf1*'));
@@ -66,7 +79,6 @@ for id_slice = 1:numel(ListSliceOf)
         parsave_AttriMap([pn_save,'\' ListIM(id_fn).name(1:end-4),'_GradCAM.mat'],AttriMap);
         %fprintf('.');
     end
-    fprintf('\n');
 end
 %-------------------------------------------------------------------------
 %if isempty(yn_process_attribute)% 返事を保留した場合
@@ -80,22 +92,22 @@ end
 
 %ListPnSingle = dir(fullfile(pn_class_movie,[cc_words '*'],'CC_single','Neuron*'));
 %nNeuron = numel(ListPnSingle);
-nNeuron = input('Type number of Encoders\n');
+%nNeuron = input('Type number of Encoders\n');
 nSideNeuron = sqrt(nNeuron);
 %ListFnMovie = dir(fullfile(pn_class_movie,'*.avi'));
 %vidObj = VideoReader([ListFnMovie(1).folder '\' ListFnMovie(1).name]);
 %SizeMovie = [vidObj.Height, vidObj.Width];
-SizeMovie = input('Type YX movie size (before resize) in [ , ]\n');
+%SizeMovie = input('Type YX movie size (before resize) in [ , ]\n');
 
 ListIM = dir(fullfile(datapath,'SliceOf1*','*','*.tif'));
 im_encode = imread([ListIM(1).folder,'\' ListIM(1).name]);
 SizeEncode = size(im_encode);
 
-yn_resized_movie = input('Are movies resized during training network? y/n, [artificial encoder = usually n, natural encoder = usually y]\n ','s');
+%yn_resized_movie = input('Are movies resized during training network? y/n, [artificial encoder = usually n, natural encoder = usually y]\n ','s');
 if yn_resized_movie == 'y'
     nPixPerGrid = SizeMovie./ (SizeEncode + [nSideNeuron, nSideNeuron]);% 1エンコーダは画像何ピクセルか 45+5
 else
-    nPixEncoder = input('Type side lengh [pix] of an encoder');
+%    nPixEncoder = input('Type side lengh [pix] of an encoder');
     nPixPerGrid = nPixEncoder/nSideNeuron;
 end
 
@@ -112,20 +124,20 @@ ListShift_rightbottom = SizeMovie + round(([-3/2, -3/2] + ListShift_norm).* nPix
 
 %-------------------------------------------------------------------------
 % Attribution map作成
-pn_movie = uigetdir('','select avi movie folder\n');
+%pn_movie = uigetdir('','select avi movie folder\n');
 ListMovie = dir(fullfile(pn_movie, '*.avi'));
 
-fprintf('Minimal GradCAM data is saved in "_SliceOfAllCh\Results.mat", see Results(mov_id).guided_GradCAM_bestCh\n');
-yn_make_figures = input('\nMake& save figures in each category folder? [takes time] y/n, just enter = y\n','s');
-if isempty(yn_make_figures)
-    yn_make_figures = 'y';
-end
-if yn_make_figures == 'y'
-    yn_save_original_fig = input('Save original fig files or tif only? y/n, just enter = n','s');
-    if isempty(yn_save_original_fig)
-        yn_save_original_fig = 'n';
-    end
-end
+%fprintf('Minimal GradCAM data is saved in "_SliceOfAllCh\Results.mat", see Results(mov_id).guided_GradCAM_bestCh\n');
+%yn_make_figures = input('\nMake& save figures in each category folder? [takes time] y/n, just enter = y\n','s');
+%if isempty(yn_make_figures)
+%    yn_make_figures = 'y';
+%end
+%if yn_make_figures == 'y'
+%    yn_save_original_fig = input('Save original fig files or tif only? y/n, just enter = n','s');
+%    if isempty(yn_save_original_fig)
+%        yn_save_original_fig = 'n';
+%    end
+%end
 
 %fn_movie_cuttag = '_25-';
 clear AttriMap;
