@@ -32,8 +32,11 @@ if isempty(yn_process_attribute)
 end
 
 pn_movie = uigetdir('','select avi movie folder\n');
-SizeMovie = input('Type YX movie size (before resize, used area only) in [ , ]\n');
-yn_resized_movie = input('Are movies resized during training network? y/n, [artificial encoder = usually n, natural encoder = usually y]\n','s');
+
+fprintf('\nIf the movie XY dimensions are not divisible by encoder size, the remaining pixels were trimmed.\n');
+SizeMovie = input('Type YX size of movies in original pixels (encoded area only) as [ , ]\n');
+yn_resized_movie = 'y';
+%yn_resized_movie = input('Are movies resized during training network? y/n, [artificial encoder = usually n, natural encoder = usually y]\n','s');
 if yn_resized_movie ~= 'y'
     nPixEncoder = input('Type side lengh [pix] of an encoder');
 end
@@ -72,7 +75,7 @@ for id_slice = 1:numel(ListSliceOf)
         im = imread(fn_full);
         [void, label] = fileparts(ListIM(id_fn).folder);
         net = NetStack_stack{end}{end};
-        AttriMap = guided_GradCAM(net,im,label,'visible',visible);
+        AttriMap = guided_GradCAM(net,im,label,'visible','off');
         h=gcf;
         h.Name = strcat(h.Name, [' ', ListSliceOf(id_slice).name]);
         saveas(h,[pn_save,'\' ListIM(id_fn).name(1:end-4),'.tif'],'tif');
