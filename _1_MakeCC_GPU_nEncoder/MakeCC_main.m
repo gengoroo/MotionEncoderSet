@@ -129,7 +129,17 @@ if sel_start <=1
 
         SideEncoder_input = [];
         Range_frame = [];%default, needed to avoid error %2026_11_08
+
+        cut_duration = 0.6;% default
+        fprintf('\nScenes are cut into %d sec, the 2nd cut is used\n',cut_duration);
+
+        sec_filter_frame = input('Type sec/sec of encoder, just enter =0.025[=32% predictive than input movie]');
+        if isempty(sec_filter_frame)
+            sec_filter_frame = 0.025;
+        end
+
         if yn_RFMap == 'y'
+
             % 2024.02.02
             fprintf('Movie size [obtained from 1st avi file] is %s\n',num2str(Size_movie));
 
@@ -173,6 +183,8 @@ if sel_start <=1
 
         else
             % Use natural encoders
+            %sec_filter_frame = 0.025;
+            %fprintf('Brain based motion encoder is %dsec/frame\n',sec_filter_frame);
             SideEncoder = 20;
             fprintf('This mode use RFmaps from animals [%d, %d] pix, Range_frame 1:24\n',SideEncoder,SideEncoder);
             
@@ -206,7 +218,9 @@ if sel_start <=1
         %pn_CC = f_MakeMovieFilterSeq3x3_cube(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection);
         %pn_CC = f_MakeMovieFilterSeq3x3_cube_GPU_parfor(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input);
         %[pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame);
-        [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'XYsizeFinal',XYsizeFinal,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,'yn_align_T',yn_align_T);
+        [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,...
+            'nSection',nSection,'XYsizeFinal',XYsizeFinal,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,...
+            'yn_align_T',yn_align_T,'sec_filter_frame',sec_filter_frame,'cut_duration',cut_duration);
 
 end
 

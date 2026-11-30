@@ -7,6 +7,8 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     SideEncoder = '';
     MovieXYresize = [];%2026_10_08
     %nSection = [10, 10];% default
+    cut_duration = 0.6;% default
+    %sec_filter_frame = 0.025;% default
     %---------------------------------
     %default setting
     yn_flip_T = 'n';
@@ -40,9 +42,12 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         if strcmp(varargin{ii},'XYsizeFinal')%2026_10_08
             XYsizeFinal = varargin{ii+1};
         end
-
-
-        
+        if strcmp(varargin{ii},'sec_filter_frame')%2026_10_08
+            sec_filter_frame = varargin{ii+1};
+        end
+        if strcmp(varargin{ii},'cut_duration')%2026_10_08
+            cut_duration = varargin{ii+1};
+        end
 
     end
    
@@ -142,9 +147,9 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     end
     tag = [tag '_' offset_mode];
     
-    cut_duration = 0.6;
-    sec_filter_frame = 0.025;
-    fprintf('Scenes are cut into %d sec\n',cut_duration);
+    %cut_duration = 0.6;%2026.11.29
+    %sec_filter_frame = 0.025;%2026.11.29
+    %fprintf('Scenes are cut into %d sec\n',cut_duration);
     
     %sel_movie = input('i: intact movie, d: derivative movie \n','s');% moved from L194;
     sel_movie = 'd';
@@ -315,7 +320,7 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     fprintf('\n%s found\n',g.Name);
     vRAM_GB  = g.AvailableMemory/1024^3;
     fprintf('Available VRAM = %.2f GB\n', vRAM_GB);
-    nWorkers = max(1,min(c.NumWorkers,floor(2.8*vRAM_GB/((XYsizeFinal(1)/200)^2))));
+    nWorkers = max(4,min(c.NumWorkers,floor(3.5*vRAM_GB/((XYsizeFinal(1)/200)^2))));
     fprintf('%d workers are available\n',nWorkers);
     parpool(nWorkers);
     WaitMessage = parfor_wait(numel(List_avi), 'Waitbar', true);
