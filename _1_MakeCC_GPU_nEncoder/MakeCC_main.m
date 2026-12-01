@@ -139,7 +139,7 @@ if sel_start <=1
         end
         fprintf('\nScenes are cut into %d sec, the 2nd cut is used\n',cut_duration);
 
-        sec_filter_frame = input('\nType sec/sec of encoder, just enter =0.025[=32% predictive than input movie]');
+        sec_filter_frame = input('\nType sec/frame of encoder, just enter =0.025[=32% predictive than input movie]');
         if isempty(sec_filter_frame)
             sec_filter_frame = 0.025;
         end
