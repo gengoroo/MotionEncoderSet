@@ -130,13 +130,21 @@ if sel_start <=1
         SideEncoder_input = [];
         Range_frame = [];%default, needed to avoid error %2026_11_08
 
-        cut_duration = 0.6;% default
+        fprintf('\nMovies will be divided into 3 short cuts for analysis, one cut should be longer than the motion encoder\n');
+        fprintf('Otherwize, the program will return an error during encoding\n');
+
+        cut_duration = input('\nDuration [sec] of a movie cut for analysis, just enter = 0.6\n');% 2026.11.30
+        if isempty(cut_duration)
+            cut_duration = 0.6;% 2026.11.30
+        end
         fprintf('\nScenes are cut into %d sec, the 2nd cut is used\n',cut_duration);
 
-        sec_filter_frame = input('Type sec/sec of encoder, just enter =0.025[=32% predictive than input movie]');
+        sec_filter_frame = input('\nType sec/sec of encoder, just enter =0.025[=32% predictive than input movie]');
         if isempty(sec_filter_frame)
             sec_filter_frame = 0.025;
         end
+
+        yn_check = input(['Are movie encoders not longer than ' num2str(cut_duration/sec_filter_frame) ' frames = [1 movie cut /1 encorder frame]?, just enter = y\n'],'s');
 
         if yn_RFMap == 'y'
 
@@ -145,6 +153,8 @@ if sel_start <=1
 
             RF_size = size(DataBase{1}.input.RFMap,1,2);
             fprintf('RFMap size is [%d, %d]\n', RF_size(1), RF_size(2)); 
+            fprintf('This encoders have %d frames\n', size(DataBase{1}.input.RFMap,3)); 
+
             if yn_TrimRF == 'y'% Trim Encoder to fit Movie
 
                 %2026_10_31 major update
@@ -188,7 +198,7 @@ if sel_start <=1
             SideEncoder = 20;
             fprintf('This mode use RFmaps from animals [%d, %d] pix, Range_frame 1:24\n',SideEncoder,SideEncoder);
             
-            nSection = [XYsizeFinal(1)/SideEncoder, XYsizeFinal(2)/SideEncoder];%2026.11.27
+            nSection = floor([XYsizeFinal(1)/SideEncoder, XYsizeFinal(2)/SideEncoder]);%2026.11.27=>2026.11.30
             fprintf('Then, nSection is [%d, %d]\n',nSection(1), nSection(2));
 
             Range_frame = input('Type Range_frame to specify used frames to make encoders, just enter = 1:24\n');%2026.11.08 added

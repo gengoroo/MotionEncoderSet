@@ -88,10 +88,10 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         if isempty(yn_autoset_Range_frame)
             yn_autoset_Range_frame = 'y';
         end
-        if yn_autoset_Range_frame == 'y'
+        if (yn_autoset_Range_frame == 'y')
             Range_frame = 1:nFrame;
         end
-        fprintf('Selected Range_frame(end) is %d\n',Range_frame(end));
+        fprintf('Selected Range_frame is %d-%d\n',Range_frame(1),Range_frame(end));
     
         if isempty(strfind(DataBase{1}.datasetname, keyword))
             yn_clear_keyword = input(['DataBase does not include keyword=' keyword ' change keyword to include it? y/n []=y' ],'s');

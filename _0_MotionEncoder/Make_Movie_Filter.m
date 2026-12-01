@@ -28,7 +28,7 @@ if pn_def~=0
     save([pn_m '\datapath.mat'],'pn_def');
 end
 %-------------------------------------------------------------------------
-fprintf('Type enter only for default setting if "just enter" option is avaiable\n');
+fprintf('Type enter only for default setting if "just enter" option is available\n');
 
 yn_py = input('Use python codes y/n, just enter = n','s');
 if isempty(yn_py)
@@ -73,7 +73,7 @@ switch select_mode
         if isempty(yn_grandparent)
             yn_grandparent = 'n';
         end
-        n_pick = input('How many movie per category\n');
+        n_pick = input('How many movies per category\n');
 
         if yn_grandparent == 'y'
             d = dir(pn_movie_top);
