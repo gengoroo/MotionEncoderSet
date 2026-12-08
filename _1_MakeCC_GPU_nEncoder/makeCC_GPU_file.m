@@ -178,25 +178,40 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
                                 %------------------------------------------
                                 % use GPU 
                                 A_resize = imresize(MF.RFMap,[size(B_shift,1),size(B_shift,2)]);
-                                A_resize_rempat = repmat(A_resize,1,1,1,1,size(ListShift,1));%x,y,t,filter,shift_repmat
+                                %A_resize_rempat = repmat(A_resize,1,1,1,1,size(ListShift,1));%x,y,t,filter,shift_repmat 
 
                                 Aoff_resize = imresize(-MF.RF_black,[size(B_shift,1),size(B_shift,2)]);%負の値にしておく
-                                Aoff_resize_rempat = repmat(Aoff_resize,1,1,1,1,size(ListShift,1));%x,y,t,filter,shift_repmat
+                                %Aoff_resize_rempat = repmat(Aoff_resize,1,1,1,1,size(ListShift,1));%x,y,t,filter,shift_repmat
 
                                 for id_shift = 1:size(ListShift,1)
                                     B_shift_repmat(:,:,:,:,id_shift) = repmat(B_shift(:,:,:,id_shift),1,1,1,nFilter,1);%x,y,t,filter_repmat,shiftt
                                 end
-                                if canUseGPU()
-                                    Encoder = gpuArray(A_resize_rempat);
-                                    Encoder_off = gpuArray(Aoff_resize_rempat);
-                                    InputData = gpuArray(B_shift_repmat);
-                                else
-                                    Encoder = A_resize_rempat;
-                                    Encoder_off = Aoff_resize_rempat;
+                                %if canUseGPU()
+                                %    Encoder = gpuArray(A_resize_rempat);
+                                %    Encoder_off = gpuArray(Aoff_resize_rempat);
+                                %    InputData = gpuArray(B_shift_repmat);
+                                %else
+                                    %Encoder = A_resize_rempat;
+                                    Encoder = A_resize;
+                                    %Encoder_off = Aoff_resize_rempat;
+                                    Encoder_off = Aoff_resize;
                                     InputData = B_shift_repmat;
+                                %end
+                                sum_CCM_shift_repmat = gather(sum(sum(sum(gpuArray(Encoder).*gpuArray(InputData),3),2),1));
+                                sum_CCMoff_shift_repmat = gather(sum(sum(sum(gpuArray(Encoder_off).*gpuArray(InputData),3),2),1));%この値が小さい（負の）方がoff match度が高い
+                                L2_factor = gather(sqrt(sum(sum(sum(gpuArray(Encoder).^2,3),2),1).*sum(sum(sum(gpuArray(InputData).^2,3),2),1))) * sqrt(size(ListShift,1));
+                                L2_factor_off = gather(sqrt(sum(sum(sum(gpuArray(Encoder_off).^2,3),2),1).*sum(sum(sum(gpuArray(InputData).^2,3),2),1))) * sqrt(size(ListShift,1));
+
+                                if nFilter == 1%次元が下の方から詰められるので、:,:を使うと３次元目（neuron#)に4次元目(id_shift)が入ってしまう。2024.02.04　エラー回避
+                                    CC_allcut_var(id_ysec,id_xsec,1,:,id_cut) = sum_CCM_shift_repmat./L2_factor;% x, y id_filter, id_shift, id_cut
+                                    CCoff_allcut_var(id_ysec,id_xsec,1,:,id_cut) = sum_CCMoff_shift_repmat./L2_factor_off;% x, y id_filter, id_shift, id_cut
+                                else
+                                    CC_allcut_var(id_ysec,id_xsec,:,:,id_cut) = sum_CCM_shift_repmat./L2_factor;% x, y id_filter, id_shift, id_cut
+                                    CCoff_allcut_var(id_ysec,id_xsec,:,:,id_cut) = sum_CCMoff_shift_repmat./L2_factor_off;% x, y id_filter, id_shift, id_cut
                                 end
-                                CCM_shift_repmat = Encoder.*InputData;
-                                CCMoff_shift_repmat = Encoder_off.*InputData;%この値が小さい（負の）方がoff match度が高い
+
+
+                                if 1==2
                                 if nFilter == 1%次元が下の方から詰められるので、:,:を使うと３次元目（neuron#)に4次元目(id_shift)が入ってしまう。2024.02.04　エラー回避
                                     CC_allcut_var(id_ysec,id_xsec,1,:,id_cut) = sum(sum(sum(CCM_shift_repmat,3),2),1)./sqrt(sum(sum(sum(Encoder.^2,3),2),1).*sum(sum(sum(InputData.^2,3),2),1));% x, y id_filter, id_shift, id_cut
                                     CCoff_allcut_var(id_ysec,id_xsec,1,:,id_cut) = sum(sum(sum(CCMoff_shift_repmat,3),2),1)./sqrt(sum(sum(sum(Encoder.^2,3),2),1).*sum(sum(sum(InputData.^2,3),2),1));% x, y id_filter, id_shift, id_cut
@@ -204,6 +219,8 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
                                     CC_allcut_var(id_ysec,id_xsec,:,:,id_cut) = sum(sum(sum(CCM_shift_repmat,3),2),1)./sqrt(sum(sum(sum(Encoder.^2,3),2),1).*sum(sum(sum(InputData.^2,3),2),1));% x, y id_filter, id_shift, id_cut
                                     CCoff_allcut_var(id_ysec,id_xsec,:,:,id_cut) = sum(sum(sum(CCMoff_shift_repmat,3),2),1)./sqrt(sum(sum(sum(Encoder.^2,3),2),1).*sum(sum(sum(InputData.^2,3),2),1));% x, y id_filter, id_shift, id_cut
                                 end
+                                end
+
                                 for id_shift = 1:size(ListShift,1)
                                     for id_filter = 1:nFilter
                                         dOFFvsON(id_ysec,id_xsec,id_filter,id_shift,id_cut) = calc_OFFvsON_d_index(A_resize(:,:,:,id_filter),B_shift(:,:,:,id_shift));%2024.02.02 add

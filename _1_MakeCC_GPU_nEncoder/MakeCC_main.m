@@ -80,6 +80,10 @@ if sel_start <=1
         if isempty('yn_align_T')
             yn_align_T = 'n';
         end
+        NsubGrid = input('Resolution of encoding = N subGrid/one encoder XY size Just enter=3','s');
+        if isempty(NsubGrid)
+            NsubGrid = 3;
+        end
         yn_RFMap = input('Select RFMap y/n  y: load a RFMap file generated from movies n: use RFMap from animals, just enter =n \n','s');
         if yn_RFMap == 'y'
             if ~exist('pn_RFmap_def','var')
@@ -230,7 +234,7 @@ if sel_start <=1
         %[pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame);
         [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,...
             'nSection',nSection,'XYsizeFinal',XYsizeFinal,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,...
-            'yn_align_T',yn_align_T,'sec_filter_frame',sec_filter_frame,'cut_duration',cut_duration);
+            'yn_align_T',yn_align_T,'sec_filter_frame',sec_filter_frame,'cut_duration',cut_duration,'NsubGrid',NsubGrid);
 
 end
 
@@ -250,20 +254,35 @@ end
 
 if sel_start <=4
     fprintf('\nReorganizing the exported CC image files\n');
+    selector = input('1: XYT 2: XY3Ch x 3 files  3: XY1Ch x 9 files 4: XY1Ch in 3x3 grid bigimage  []=3 \n');
+
     pn_export_3Ch = [fileparts(pn_crop2) ,'\DeepLearn', tag];
     mkdir(pn_export_3Ch);
 
     List3Ch = dir(fullfile(pn_CC,'*_3ChStack'));
-    for id_3Ch = 1:numel(List3Ch)
+
+    out = evalc('feature(''numcores'')');
+    tok = regexp(out,'(\d+)\s+physical cores','tokens','once');
+    numPhysicalCores = str2double(tok{1});
+    fprintf('CPU has %d physical cores\n',numPhysicalCores);
+
+    delete(gcp('nocreate'));
+    parpool(numPhysicalCores);
+    WaitMessage = parfor_wait(numel(List3Ch), 'Waitbar', true);
+    parfor id_3Ch = 1:numel(List3Ch)%2026.12.7
         pn_3ch = [List3Ch(id_3Ch).folder '\' List3Ch(id_3Ch).name];
         fprintf('Reorganizing %s\n',List3Ch(id_3Ch).name);
-        pn_output = f_TiffStackChanger(pn_3ch,'pn_label',pn_label,'pn_export_3Ch',pn_export_3Ch);
-
-        list_pn_all = dir(fullfile(pn_output,'SliceOf1Ch1','*'));
-        if numel(list_pn_all) == 3 % if only 1 subfolder
-            copyfilewithtag_CC(pn_output);
-        end
+        pn_output{id_3Ch} = f_TiffStackChanger(pn_3ch,'pn_label',pn_label,'pn_export_3Ch',pn_export_3Ch,'selector',selector);
+        WaitMessage.Send;
     end
+    WaitMessage.Destroy
+
+    parent_pn_output = fileparts(pn_output{1});%2026.12.7
+    ListPn = dir(fullfile(parent_pn_output,'CC_var*'));
+    for ii = 1:numel(ListPn)
+        copyfilewithtag_CC([ListPn(ii).folder '\' ListPn(ii).name]);
+    end
+
 end
 
 if sel_start ==5

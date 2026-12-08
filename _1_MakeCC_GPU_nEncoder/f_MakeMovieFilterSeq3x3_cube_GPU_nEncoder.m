@@ -48,6 +48,9 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
         if strcmp(varargin{ii},'cut_duration')%2026_10_08
             cut_duration = varargin{ii+1};
         end
+        if strcmp(varargin{ii},'NsubGrid')%2026_12_06
+            NsubGrid = varargin{ii+1};
+        end
 
     end
    
@@ -119,10 +122,13 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     
     %n_step = 3;
     nCh=3;
-    ListShift_norm = ...
-        [0 0; 0 1/3; 0 2/3;...
-        1/3 0; 1/3 1/3; 1/3 2/3;...
-        2/3 0; 2/3 1/3; 2/3 2/3];
+    [X, Y] = meshgrid(0:1/NsubGrid:(NsubGrid-1)/NsubGrid,0:1/NsubGrid:(NsubGrid-1)/NsubGrid);
+    ListShift_norm = [X(:), Y(:)];
+
+    %ListShift_norm = ...
+    %    [0 0; 0 1/3; 0 2/3;...
+    %    1/3 0; 1/3 1/3; 1/3 2/3;...
+    %    2/3 0; 2/3 1/3; 2/3 2/3];
     
     y_margin = ceil(max(ListShift_norm(:,1)));
     x_margin = ceil(max(ListShift_norm(:,2)));
@@ -301,18 +307,19 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     fn_target = strcat(pn_CC, '\', fn_RF, '.mat');
     copyfile(fn_full_RFMap, fn_target);
 
-    c = parcluster('Processes');
+    %c = parcluster('Processes');
     out = evalc('feature(''numcores'')');
     tok = regexp(out,'(\d+)\s+physical cores','tokens','once');
     numPhysicalCores = str2double(tok{1});
-    c.NumWorkers = numPhysicalCores;
-    if exist('R:\','dir')
-        tempDir = 'R:\MATLABTemp';
-        if ~exist(tempDir,'dir')
-            mkdir(tempDir);
-        end
-        c.JobStorageLocation = tempDir;
-    end
+    fprintf('CPU has %d physical cores\n',numPhysicalCores);
+    %c.NumWorkers = numPhysicalCores;
+    %if exist('R:\','dir')
+    %    tempDir = 'R:\MATLABTemp';
+    %    if ~exist(tempDir,'dir')
+    %        mkdir(tempDir);
+    %    end
+    %    c.JobStorageLocation = tempDir;
+    %end
     %saveProfile(c);
     delete(gcp('nocreate'));
 
@@ -320,11 +327,16 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     fprintf('\n%s found\n',g.Name);
     vRAM_GB  = g.AvailableMemory/1024^3;
     fprintf('Available VRAM = %.2f GB\n', vRAM_GB);
-    nWorkers = max(4,min(c.NumWorkers,floor(3.5*vRAM_GB/((XYsizeFinal(1)/200)^2))));
+    nWorkers = max(1,min(numPhysicalCores,floor(3.5*vRAM_GB/((XYsizeFinal(1)/200)^2))));
     fprintf('%d workers are available\n',nWorkers);
+    nWorkers_manual = input('Manual set nWorkers, just enter = auto\n');
+    if ~isempty(nWorkers_manual)
+        nWorkers = nWorkers_manual;
+    end
     parpool(nWorkers);
     WaitMessage = parfor_wait(numel(List_avi), 'Waitbar', true);
     parfor id_movie = 1:numel(List_avi)
+        fprintf('%d:%s\n',id_movie,List_avi(id_movie).name);
         makeCC_GPU_file(List_avi(id_movie).name, pn_movie, pn_CC, InfoEncoder, InfoMovie, 'tag',tag,'MovieXYresize',MovieXYresize);% MovieXYresize 2026_10_08
         WaitMessage.Send;
     end

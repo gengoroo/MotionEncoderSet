@@ -13,6 +13,9 @@ for ii = 1:nargin-1
         pn_export_3Ch = varargin{ii+1};
         yn_pn_export_3Ch = 'y';
     end
+    if strcmp('selector',varargin{ii})
+        selector = varargin{ii+1};
+    end
 end
 
 %TiffStackChanger
@@ -20,7 +23,7 @@ FileList = dir(fullfile(pn_tiff,'*tif'));
 V = tiffreadVolume([FileList(1).folder '\' FileList(1).name]);
 fprintf('Dim of image is %s, Last is Ch number\n',num2str(size(V)));
 
-selector = input('1: XYT 2: XY3Ch x 3 files  3: XY1Ch x 9 files 4: XY1Ch in 3x3 grid bigimage  []=3 \n');
+%selector = input('1: XYT 2: XY3Ch x 3 files  3: XY1Ch x 9 files 4: XY1Ch in 3x3 grid bigimage  []=3 \n');
 if isempty(selector)
     selector = 3;
 end
@@ -47,8 +50,8 @@ for id_file = 1:numel(FileList)
     im_copy_dim1cat = [];
     im_copy_dim12cat = [];
 
-    if rem(id_file,50)==0
-        fprintf('%d percent done\n',round(100*id_file/numel(FileList)));
+    if rem(id_file,100)==0
+        fprintf('File @%d percentile block processed\n',round(100*id_file/numel(FileList)));
     end
 
     switch selector
