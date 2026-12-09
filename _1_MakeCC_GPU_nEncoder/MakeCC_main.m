@@ -80,7 +80,7 @@ if sel_start <=1
         if isempty('yn_align_T')
             yn_align_T = 'n';
         end
-        NsubGrid = input('Resolution of encoding = N subGrid/one encoder XY size Just enter=3','s');
+        NsubGrid = input('Resolution of encoding = N subGrid/one encoder XY size Just enter=3');
         if isempty(NsubGrid)
             NsubGrid = 3;
         end
