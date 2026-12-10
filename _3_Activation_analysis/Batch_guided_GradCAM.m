@@ -357,4 +357,10 @@ if yn_process_attribute == 'y'
 
     save([pn_save_top, '\Results.mat'], 'Results','BestCh','P', 'P_allCh', 'Accu', 'AccuClass','Response','-v7.3');
 end
+
+% save codes 
+mfn = mfilename('fullpath');
+[pn_main, fn_main] = fileparts(mfn);
+[void, pn_code_last] = fileparts(pn_main);
+zip([pn_save_top, '\' pn_code_last '.zip'],pn_main);
 %-------------------------------------------------------------------------

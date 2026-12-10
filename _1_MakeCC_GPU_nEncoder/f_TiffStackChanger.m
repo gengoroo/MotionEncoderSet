@@ -90,30 +90,36 @@ for id_file = 1:numel(FileList)
                         mkdir(pn_save_case3);
                     end
                     id_a = ceil(id_slice/size(V,3));
-                    id_b = rem(id_slice,size(V,3)) + 1;
-                    V_write = V(:,:,id_a,id_b);
+                    %id_b = rem(id_slice,size(V,3)) + 1;
+                    id_b = rem(id_slice - 1,size(V,3)) + 1;%2026.12.10 correction
+                    %V_write = V(:,:,id_a,id_b);
+                    V_write = V(:,:,id_b,id_a);
                     imwrite(V_write,[pn_save_case3 '\' fn]);
                 end
     
-                if yn_pn_export_3Ch == 'y'
-                    if ~isfolder([pn_export_3Ch '\' pn_current])
-                        mkdir([pn_export_3Ch '\' pn_current]);
+                if id_file == numel(FileList)%2026.12.10 copy completed folder after the last loop
+                    if yn_pn_export_3Ch == 'y'
+                        if ~isfolder([pn_export_3Ch '\' pn_current])
+                            mkdir([pn_export_3Ch '\' pn_current]);
+                        end
+                        for id_slice = 1:nSlice
+                            copyfile([pn_parent '\' pn_current '\SliceOf1Ch' num2str(id_slice)], [pn_export_3Ch, '\', pn_current, '\SliceOf1Ch' num2str(id_slice)]);
+                        end
                     end
-                    for id_slice = 1:nSlice
-                        copyfile([pn_parent '\' pn_current '\SliceOf1Ch' num2str(id_slice)], [pn_export_3Ch, '\', pn_current, '\SliceOf1Ch' num2str(id_slice)]);
-                    end
+                    pn_output = [pn_export_3Ch, '\', pn_current];
                 end
-                pn_output = [pn_export_3Ch, '\', pn_current];
             else
                 % offmatch folder -----------------------------------------
-                [pn_parent, pn_current] = fileparts(pn);
-                if yn_pn_export_3Ch == 'y'
-                    if ~isfolder([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all'])
-                        mkdir([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all']);
+                if id_file == numel(FileList)%2026.12.10 copy completed folder after the last loop
+                    [pn_parent, pn_current] = fileparts(pn);
+                    if yn_pn_export_3Ch == 'y'
+                        if ~isfolder([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all'])
+                            mkdir([pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all']);
+                        end
+                        copyfile([pn_parent '\' pn_current], [pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all']);
                     end
-                    copyfile([pn_parent '\' pn_current], [pn_export_3Ch,'\' pn_current '\SliceOf1Ch1\all']);
+                    pn_output = [pn_export_3Ch, '\', pn_current];
                 end
-                pn_output = [pn_export_3Ch, '\', pn_current];
                 % ---------------------------------------------------------
             end
             

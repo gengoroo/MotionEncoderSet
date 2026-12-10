@@ -21,11 +21,11 @@ function [Movie_Mat,ListFrame_startstop,nCut,duration,sec_per_frame] = movie2mat
                 %end%2026.11.26
 
                 Movie_Mat(:,:,round(nFramePerCut*(id_cut-1) + id_frame)) = mean(frame,3);
-                fprintf('.');
+                %fprintf('.');
             end
-            fprintf('\n');
+            %fprintf('\n');
         end
-        fprintf('\n');
+        %fprintf('\n');
         sec_per_frame = sec_filter_frame;
 
         if max(max(max(Movie_Mat)))==0

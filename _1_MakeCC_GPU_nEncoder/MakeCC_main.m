@@ -1,12 +1,5 @@
 %MakeCC_main
-% 2023.12.21 f_Make_hyper_CC_var3X3_rev2_f1
 clear;
-fprintf('variants cleared\n');
-
-c = parcluster('Processes');
-c.JobStorageLocation = 'R:\MATLABTemp';
-saveProfile(c);
-
 %------------------------------------------------------------
 mfn = mfilename('fullpath');
 [pn_main, fn_main] = fileparts(mfn);
@@ -45,15 +38,11 @@ end
 if sel_start <=4
     [void, pn_label] = fileparts(pn_crop2);
     fprintf('pn_label for 3Ch folder is %s\n',pn_label);
-    %pn_export_3Ch_temp = uigetdir(pn_crop2,'Select Folder to copy 3Ch folders for deep learning\n');
-    
-    %tag_3ch = input('Type folername to copy 3Ch folders','s');
 
     List = dir(fullfile(pn_crop2,'*avi'));
     vidObj = VideoReader([pn_crop2 '\' List(1).name]);
     Size_movie = [vidObj.Height, vidObj.Width, vidObj.BitsPerPixel];
     XYsizeFinal = [Size_movie(1),Size_movie(2)];%2026.11.27
-    %fprintf('Movie size is %s\n',num2str(Size_movie));
 end
 
 if sel_start <=1
@@ -197,8 +186,6 @@ if sel_start <=1
 
         else
             % Use natural encoders
-            %sec_filter_frame = 0.025;
-            %fprintf('Brain based motion encoder is %dsec/frame\n',sec_filter_frame);
             SideEncoder = 20;
             fprintf('This mode use RFmaps from animals [%d, %d] pix, Range_frame 1:24\n',SideEncoder,SideEncoder);
             
@@ -212,7 +199,6 @@ if sel_start <=1
 
         end
 
-        %id_cc_mode = input('1: sum of CC 2: max of CC 3:3Dcc[]=2\n');
         id_cc_mode = input('1: sum of CC 2: max of CC 3:3Dcc[]=1\n');%2023.12.21
         if isempty(id_cc_mode)
             id_cc_mode = 1;
@@ -225,17 +211,13 @@ if sel_start <=1
             case 3
                 cc_mode = '3Dcc';
         end
-        %tag_CC = input('Type Tag for CC such as 8x8\n','s');
+
         tag = [tag_RFMap, '_' cc_mode];
 
         fprintf('\nEncoding movie data\n');
-        %pn_CC = f_MakeMovieFilterSeq3x3_cube(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection);
-        %pn_CC = f_MakeMovieFilterSeq3x3_cube_GPU_parfor(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',[tag_RFMap, '_' tag_CC],'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input);
-        %[pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,'nSection',nSection,'SideEncoder',SideEncoder_input,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame);
         [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_crop2,'yn_flip_T',yn_flip_T,'yn_invert_IM',yn_invert_IM,'fn_full_RFMap',fn_full_RFMap,'tag',tag,'cc_mode',cc_mode,...
             'nSection',nSection,'XYsizeFinal',XYsizeFinal,'MovieXYresize',MovieXYresize,'Range_frame',Range_frame,...
             'yn_align_T',yn_align_T,'sec_filter_frame',sec_filter_frame,'cut_duration',cut_duration,'NsubGrid',NsubGrid);
-
 end
 
 if sel_start <=2
@@ -269,7 +251,7 @@ if sel_start <=4
     delete(gcp('nocreate'));
     parpool(numPhysicalCores);
     WaitMessage = parfor_wait(numel(List3Ch), 'Waitbar', true);
-    parfor id_3Ch = 1:numel(List3Ch)%2026.12.7
+    parfor id_3Ch = 1:numel(List3Ch)%2026.12.10
         pn_3ch = [List3Ch(id_3Ch).folder '\' List3Ch(id_3Ch).name];
         fprintf('Reorganizing %s\n',List3Ch(id_3Ch).name);
         pn_output{id_3Ch} = f_TiffStackChanger(pn_3ch,'pn_label',pn_label,'pn_export_3Ch',pn_export_3Ch,'selector',selector);

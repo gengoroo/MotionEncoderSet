@@ -3,7 +3,8 @@
 
 function f_Write_hyper_CC_var3x3x3Ch(fn_full_CC_hyper_stack)
 
-    nCh = 3;
+    %nCh = 3;
+    nCh = 1;%2026.12.09
     tag = '';
 
     %load(fn_full_CC_hyper_stack,'CC_var_hyper_stack','CC_var_rev_hyper_stack','pn_im_stack'); % 2024.01.31　'pn_im_stack'追加。
@@ -15,9 +16,9 @@ function f_Write_hyper_CC_var3x3x3Ch(fn_full_CC_hyper_stack)
         DirList_temp = dir(fullfile(pn_movie_dir_list,'*crop*crop*'));
         ynDir = [DirList_temp.isdir];
         DirList = DirList_temp(ynDir);
-        for ii = 1:numel(DirList)
-            fprintf('%d: %s\n',ii,DirList(ii).name);
-        end
+        %for ii = 1:numel(DirList)
+        %    fprintf('%d: %s\n',ii,DirList(ii).name);
+        %end
         %List_select = input('Type # to make list\n');
         List_select = 1:numel(DirList);% select all
         MovieList = DirList(List_select);

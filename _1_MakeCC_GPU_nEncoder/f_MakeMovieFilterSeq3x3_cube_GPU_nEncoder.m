@@ -122,6 +122,7 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     
     %n_step = 3;
     nCh=3;
+    
     [X, Y] = meshgrid(0:1/NsubGrid:(NsubGrid-1)/NsubGrid,0:1/NsubGrid:(NsubGrid-1)/NsubGrid);
     ListShift_norm = [X(:), Y(:)];
 
@@ -307,6 +308,10 @@ function [pn_CC, tag] = f_MakeMovieFilterSeq3x3_cube_GPU_nEncoder(pn_movie,varar
     fn_target = strcat(pn_CC, '\', fn_RF, '.mat');
     copyfile(fn_full_RFMap, fn_target);
 
+    % Comfirmation messages
+    fprintf('side_rf is %d, encoder is square\n',InfoEncoder.SideEncoder(1));
+
+    % Par processing
     %c = parcluster('Processes');
     out = evalc('feature(''numcores'')');
     tok = regexp(out,'(\d+)\s+physical cores','tokens','once');

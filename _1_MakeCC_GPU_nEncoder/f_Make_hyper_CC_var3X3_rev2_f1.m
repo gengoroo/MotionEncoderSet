@@ -11,7 +11,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         end
     end
 
-    nCh = 3;
+    %nCh = 3; %2026.12.09 Color Ch=> MonoChro
+    nCh = 1; %2026.12.09 Color Ch=> MonoChro
     y_margin = 1;% for cube
     x_margin = 1;% for cube
     
@@ -45,7 +46,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     note = '';
     List_pn_wo_CC_allCut={};
     fprintf('\nTotal %d files\n',numel(pn_im_stack));%2026.11.24
-    fprintf('Loading...\n');
+    fprintf('Loading CC data to make hyper column representation...\n');
     for id_dataset = 1:numel(pn_im_stack)
         fn_CC_allcut_full = strcat(pn_im_stack{id_dataset},'\CC_allcut.mat');
 
@@ -92,7 +93,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
                         end
                         % new --------------------------------------------------
                         for id_shift_set = 1:size(CC_var_rev_hyper,3)/nCh % find 2 shifts that give maxsumCC New
-                            sum_cc_search(id_shift_set) = sum(sum(sum(sum(CC_var_rev_hyper(:,:,(nCh*id_shift_set-1):nCh*id_shift_set,id_cut),1),2),3),4);
+                            %sum_cc_search(id_shift_set) = sum(sum(sum(sum(CC_var_rev_hyper(:,:,(nCh*id_shift_set-1):nCh*id_shift_set,id_cut),1),2),3),4);
+                            sum_cc_search(id_shift_set) = sum(sum(sum(sum(CC_var_rev_hyper(:,:,(nCh*(id_shift_set-1)+1):nCh*id_shift_set,id_cut),1),2),3),4);%2026.12.09　エラー？
                         end
                         id_min_set = min(find(sum_cc_search == min(sum_cc_search)));%2026_10_31 min()でベクトルになりエラーになるの防止
                         id_max_set = min(find(sum_cc_search == max(sum_cc_search)));%2026_10_31　min()でベクトルになりエラーになるの防止
@@ -103,8 +105,10 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
                         if isempty(id_max_set)
                             id_max_set = 1;
                         end
-                        CC_var_rev_hyper_min(ListTate,ListYoko,:,id_cut) = CC_var_rev_hyper(ListTate,ListYoko,id_min_set*nCh-1:(id_min_set)*nCh,id_cut);
-                        CC_var_rev_hyper_max(ListTate,ListYoko,:,id_cut) = CC_var_rev_hyper(ListTate,ListYoko,id_max_set*nCh-1:(id_max_set)*nCh,id_cut);
+                        %CC_var_rev_hyper_min(ListTate,ListYoko,:,id_cut) = CC_var_rev_hyper(ListTate,ListYoko,id_min_set*nCh-1:(id_min_set)*nCh,id_cut);
+                        CC_var_rev_hyper_min(ListTate,ListYoko,:,id_cut) = CC_var_rev_hyper(ListTate,ListYoko,((id_min_set-1)*nCh+1):(id_min_set)*nCh,id_cut);%2026.12.09
+                        %CC_var_rev_hyper_max(ListTate,ListYoko,:,id_cut) = CC_var_rev_hyper(ListTate,ListYoko,id_max_set*nCh-1:(id_max_set)*nCh,id_cut);
+                        CC_var_rev_hyper_max(ListTate,ListYoko,:,id_cut) = CC_var_rev_hyper(ListTate,ListYoko,((id_max_set-1)*nCh+1):(id_max_set)*nCh,id_cut);%2026.12.09
                         % new --------------------------------------------------
                     end
                 end
@@ -155,7 +159,8 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
                         end
                         % new --------------------------------------------------
                         for id_shift_set = 1:size(CC_var_hyper,3)/nCh % find 3 shifts that give maxsumCC New
-                            sum_cc_search(id_shift_set) = sum(sum(sum(sum(CC_var_hyper(:,:,(nCh*id_shift_set-1):nCh*id_shift_set,id_cut),1),2),3),4);
+                            %sum_cc_search(id_shift_set) = sum(sum(sum(sum(CC_var_hyper(:,:,(nCh*id_shift_set-1):nCh*id_shift_set,id_cut),1),2),3),4);
+                            sum_cc_search(id_shift_set) = sum(sum(sum(sum(CC_var_hyper(:,:,(nCh*(id_shift_set-1)+1):nCh*id_shift_set,id_cut),1),2),3),4);%2026.12.09　エラー？
                         end
 
                         id_min_set = min(find(sum_cc_search == min(sum_cc_search)));%2026_10_31 min()でベクトルになりエラーになるの防止
@@ -168,8 +173,10 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
                             id_max_set = 1;
                         end
 
-                        CC_var_hyper_min(ListTate,ListYoko,:,id_cut) = CC_var_hyper(ListTate,ListYoko,id_min_set*nCh-1:(id_min_set)*nCh,id_cut);
-                        CC_var_hyper_max(ListTate,ListYoko,:,id_cut) = CC_var_hyper(ListTate,ListYoko,id_max_set*nCh-1:(id_max_set)*nCh,id_cut);
+                        %CC_var_hyper_min(ListTate,ListYoko,:,id_cut) = CC_var_hyper(ListTate,ListYoko,id_min_set*nCh-1:(id_min_set)*nCh,id_cut);
+                        CC_var_hyper_min(ListTate,ListYoko,:,id_cut) = CC_var_hyper(ListTate,ListYoko,((id_min_set-1)*nCh+1):(id_min_set)*nCh,id_cut);%2026.12.09
+                        %CC_var_hyper_max(ListTate,ListYoko,:,id_cut) = CC_var_hyper(ListTate,ListYoko,id_max_set*nCh-1:(id_max_set)*nCh,id_cut);
+                        CC_var_hyper_max(ListTate,ListYoko,:,id_cut) = CC_var_hyper(ListTate,ListYoko,((id_max_set-1)*nCh+1):(id_max_set)*nCh,id_cut);%2026.12.09
 
                         % new -------------------------------------------------
                 end
@@ -285,14 +292,16 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         fn_cut = strcat(ListFnMovie{ii},'cut',num2str(ListCutNumber{ii}));
     
         im_write_temp = factor1*CC_var_rev_hyper_stack(:,:,:,ii);
-        im_write = zeros([size(im_write_temp,1),size(im_write_temp,2),3]);%3 dim Zero Matris
+        %im_write = zeros([size(im_write_temp,1),size(im_write_temp,2),3]);%3 dim Zero Matris 2026.12.09ここを1Chスタックに変更して３の倍数でないシフト数に対応
+        im_write = zeros([size(im_write_temp,1),size(im_write_temp,2),1]);%3 dim Zero Matris 2026.12.09ここを1Chスタックに変更して３の倍数でないシフト数に対応
         for id_ch = 1:size(im_write_temp,3)
             im_write(:,:,id_ch) = im_write_temp(:,:,id_ch);
         end
     
-        if size(im_write_temp,3) <= 3%3Chを超えると一気に書き込めない
-	        imwrite(im_write,strcat(pn_var_rev_hyper, '\', fn_cut, '.tif'));  
-        else
+        %if size(im_write_temp,3) <= 3%3Chを超えると一気に書き込めない
+        %if size(im_write_temp,3) <= 1%3Chを超えると一気に書き込めない モノクロに変更　2026.12.09
+	    %    imwrite(im_write,strcat(pn_var_rev_hyper, '\', fn_cut, '.tif'));  
+        %else
             for id_ch = 1:size(im_write,3)
                 if id_ch == 1
                     imwrite(im_write(:,:,id_ch),strcat(pn_var_rev_hyper, '\', fn_cut, '.tif'));  
@@ -300,7 +309,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
                     imwrite(im_write(:,:,id_ch),strcat(pn_var_rev_hyper, '\', fn_cut, '.tif'),'writemode','append');  
                 end
             end
-        end
+        %end
     end
 
     fprintf('Writing CC_var_hyper images\n');%2026.11.24
@@ -312,13 +321,15 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
         fn_cut = strcat(ListFnMovie{ii},'cut',num2str(ListCutNumber{ii}));
     
         im_write_temp = factor1*CC_var_hyper_stack(:,:,:,ii);
-        im_write = zeros([size(im_write_temp,1),size(im_write_temp,2),3]);%3 dim Zero Matris
+        %im_write = zeros([size(im_write_temp,1),size(im_write_temp,2),3]);%3 dim Zero Matris 2026.12.09ここを1Chスタックに変更して３の倍数でないシフト数に対応
+        im_write = zeros([size(im_write_temp,1),size(im_write_temp,2),1]);%3 dim Zero Matris 2026.12.09ここを1Chスタックに変更して３の倍数でないシフト数に対応
         for id_ch = 1:size(im_write_temp,3)
             im_write(:,:,id_ch) = im_write_temp(:,:,id_ch);
         end
-        if size(im_write_temp,3) <= 3%3Chを超えると一気に書き込めない
-	        imwrite(im_write,strcat(pn_var_hyper, '\', fn_cut, '.tif')); 
-        else
+        % size(im_write_temp,3) <= 3%3Chを超えると一気に書き込めない
+        %if size(im_write_temp,3) <= 1%3Chを超えると一気に書き込めない 2026.12.09モノクロに変更
+	    %    imwrite(im_write,strcat(pn_var_hyper, '\', fn_cut, '.tif')); 
+        %else
             for id_ch = 1:size(im_write,3)
                 if id_ch == 1
                     imwrite(im_write(:,:,id_ch),strcat(pn_var_hyper, '\', fn_cut, '.tif'));  
@@ -326,7 +337,7 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
                     imwrite(im_write(:,:,id_ch),strcat(pn_var_hyper, '\', fn_cut, '.tif'),'writemode','append');  
                 end
             end
-        end
+        %end
     end
 
     pn = strcat(pn_parent_cc,'\CC_var_rev_hyper_offmatch', tag);%2024.02.04
@@ -457,9 +468,12 @@ function fn_full_CC_hyper_stack = f_Make_hyper_CC_var3X3_rev2_f1(pn_CC,varargin)
     % new voting
     fprintf('Writing CC_var_rev_hyper_vote & CC_var_hyper_vote images\n');%2026.11.24
 
+
     nVote = size(CC_var_rev_hyper_stack,3)/nCh;
     parfor id_vote = 1:nVote
-        ListCh = (nCh*id_vote-1):nCh*id_vote;% for cube, error correct
+        %ListCh = (nCh*id_vote-1):nCh*id_vote;% for cube, error correct
+        ListCh = (1+nCh*(id_vote-1)):(nCh*id_vote);% for cube, error correct 2026.12.09
+
         pn_rev_hyper = strcat(pn_parent_cc,'\CC_var_rev_hyper_vote', num2str(id_vote), tag);
         mkdir(pn_rev_hyper);
         factor1 = 1;%1/max(max(max(max(CC_var_rev_hyper_min_stack))));

@@ -57,7 +57,7 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
             %else%2026.11.26
             %    side_rf = input('SideEncoder is missing type number, such as 20\n');%2026.11.26
             %end%2026.11.26
-            fprintf('side_rf is %d, encoder is square\n',side_rf);
+            %fprintf('side_rf is %d, encoder is square\n',side_rf);
             %XYsize = nSection * side_rf;%2023.12.18　%2026.11.26
             %XYsize= [200 200];%2023.12.18
             %nSection = XYsize/side_rf;%2023.12.18
@@ -102,7 +102,9 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
     
             nCut_current = nCut-1;
             for id_cut = 2:nCut_current% to prevent stick out
-                fprintf('Current cut is %d out of %d\n',id_cut,nCut);
+
+                %fprintf('Current cut is %d out of %d\n',id_cut,nCut);
+
                 ListFrame = round(ListFrame_startstop(1,id_cut):ListFrame_startstop(2,id_cut)); 
                 %ListFrame = gpuArray(round(ListFrame_startstop(1,id_cut):ListFrame_startstop(2,id_cut))); 
      
@@ -110,13 +112,14 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
     
                 %clear CC;
                 nFrame_filter = size(MF.RFMap,3);
-                fprintf('View is divided into %d x %d\n',nSection(1),nSection(2));
+                %fprintf('View is divided into %d x %d\n',nSection(1),nSection(2));
                 %-------------------------------------------------
+                fprintf('offset_mode:%s\n',offset_mode);
                 switch offset_mode
                     case 'e'% default
+                        fprintf('nSection:[%d,%d]\n',nSection(1),nSection(2));
                         for id_xsec = 1:nSection(1) - x_margin% var version
                             for id_ysec = 1:nSection(2) - y_margin% var version
-                                
                                 %x_range = gpuArray(side_rf*(id_xsec-1) + 1:side_rf*id_xsec);
                                 %y_range = gpuArray(side_rf*(id_ysec-1) + 1:side_rf*id_ysec);
                                 x_range = side_rf*(id_xsec-1) + 1:side_rf*id_xsec;
@@ -192,15 +195,15 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
                                 %    InputData = gpuArray(B_shift_repmat);
                                 %else
                                     %Encoder = A_resize_rempat;
-                                    Encoder = A_resize;
+                                    Encoder = (A_resize);
                                     %Encoder_off = Aoff_resize_rempat;
-                                    Encoder_off = Aoff_resize;
-                                    InputData = B_shift_repmat;
+                                    Encoder_off = (Aoff_resize);
+                                    InputData = (B_shift_repmat);
                                 %end
-                                sum_CCM_shift_repmat = gather(sum(sum(sum(gpuArray(Encoder).*gpuArray(InputData),3),2),1));
-                                sum_CCMoff_shift_repmat = gather(sum(sum(sum(gpuArray(Encoder_off).*gpuArray(InputData),3),2),1));%この値が小さい（負の）方がoff match度が高い
-                                L2_factor = gather(sqrt(sum(sum(sum(gpuArray(Encoder).^2,3),2),1).*sum(sum(sum(gpuArray(InputData).^2,3),2),1))) * sqrt(size(ListShift,1));
-                                L2_factor_off = gather(sqrt(sum(sum(sum(gpuArray(Encoder_off).^2,3),2),1).*sum(sum(sum(gpuArray(InputData).^2,3),2),1))) * sqrt(size(ListShift,1));
+                                sum_CCM_shift_repmat = (gather(sum(sum(sum(gpuArray(Encoder).*gpuArray(InputData),3),2),1)));
+                                sum_CCMoff_shift_repmat = (gather(sum(sum(sum(gpuArray(Encoder_off).*gpuArray(InputData),3),2),1)));%この値が小さい（負の）方がoff match度が高い
+                                L2_factor = (gather(sqrt(sum(sum(sum(gpuArray(Encoder).^2,3),2),1).*sum(sum(sum(gpuArray(InputData).^2,3),2),1))) * sqrt(size(ListShift,1)));
+                                L2_factor_off = (gather(sqrt(sum(sum(sum(gpuArray(Encoder_off).^2,3),2),1).*sum(sum(sum(gpuArray(InputData).^2,3),2),1))) * sqrt(size(ListShift,1)));
 
                                 if nFilter == 1%次元が下の方から詰められるので、:,:を使うと３次元目（neuron#)に4次元目(id_shift)が入ってしまう。2024.02.04　エラー回避
                                     CC_allcut_var(id_ysec,id_xsec,1,:,id_cut) = sum_CCM_shift_repmat./L2_factor;% x, y id_filter, id_shift, id_cut
@@ -209,7 +212,7 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
                                     CC_allcut_var(id_ysec,id_xsec,:,:,id_cut) = sum_CCM_shift_repmat./L2_factor;% x, y id_filter, id_shift, id_cut
                                     CCoff_allcut_var(id_ysec,id_xsec,:,:,id_cut) = sum_CCMoff_shift_repmat./L2_factor_off;% x, y id_filter, id_shift, id_cut
                                 end
-
+                                
 
                                 if 1==2
                                 if nFilter == 1%次元が下の方から詰められるので、:,:を使うと３次元目（neuron#)に4次元目(id_shift)が入ってしまう。2024.02.04　エラー回避
@@ -226,11 +229,12 @@ function makeCC_GPU_file(fn_movie, pn_movie, pn_CC, InfoEncoder, InfoMovie, vara
                                         dOFFvsON(id_ysec,id_xsec,id_filter,id_shift,id_cut) = calc_OFFvsON_d_index(A_resize(:,:,:,id_filter),B_shift(:,:,:,id_shift));%2024.02.02 add
                                     end
                                 end
-                                %------------------------------------------
 
+                                %fprintf('%s:nSection %d-%d,done\n',fn_movie,id_ysec,id_xsec);
+                                %------------------------------------------
                             end
-                            fprintf('.');
                         end
+                        %fprintf('*');
                         %dOFFvsON_sum = reshape(sum(sum(sum(dOFFvsON(:,:,:,:,id_cut),3),2),1),[],1);
                         %dOFFvsON_max_shift(id_cut) = find(dOFFvsON_sum == max(dOFFvsON_sum));
     

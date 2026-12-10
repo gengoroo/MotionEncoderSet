@@ -61,6 +61,10 @@ function Plot_train_batch()
     fprintf('Avaiable vRAM is %.2fGB\n',g.AvailableMemory/(10^9));
     nWorkers = floor(g.AvailableMemory/(1.8*10^9));
     fprintf('%d workers can operate\n',nWorkers);
+    nWorkers_manual = input('Manual set nWorkers, just enter = auto\n');
+    if ~isempty(nWorkers_manual)
+        nWorkers = nWorkers_manual;
+    end
     parpool(nWorkers);%2026_10_29
     
     WaitMessage = parfor_wait(numel(ListPn), 'Waitbar', true);
